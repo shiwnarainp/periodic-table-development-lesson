@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Periodic Table Development Lesson</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Periodic Table Development Lesson: history (Lavoisier to Moseley), Mendeleev predictions, 2025 NYS Reference Table periodic table; module rail on top; large digit buttons (significant = solid fill + underline, not significant = dashed outline + dimmed: shape, not only color); exact decimal arithmetic; each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#7dd3fc; --accent-ink:#04263a; --glow:rgba(125,211,252,.2); --pt:#5eead4; --water:rgba(125,211,252,.35); --pos:#ffb547; --neg:#c4a3ff; --dens:#d6dbe6;
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#0369a1; --accent-ink:#ffffff; --glow:rgba(3,105,161,.12); --pt:#0d9488; --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#0369a1; --accent-ink:#ffffff; --glow:rgba(3,105,161,.12); --pt:#0d9488; --water:rgba(3,105,161,.22); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.fq>.btn,.fq>div>.btn{justify-self:start}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mbank{display:flex;flex-wrap:wrap;gap:8px}
+.mbank button{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:grab;font-family:var(--display);font-weight:900;font-size:1.2rem;line-height:1}
+.mbank button small{font-family:var(--mono);font-size:.6rem;font-weight:500;color:var(--muted)}
+.mbank button:hover{border-color:var(--accent)}
+svg.big .atm{cursor:grab} svg.big .bh{cursor:pointer}
+svg.big .atm:focus,svg.big .bh:focus{outline:none} svg.big .atm:focus .fr,svg.big .bh:focus .fr{stroke:var(--accent);stroke-width:3}
+.alist{display:grid;gap:4px;font-size:.88rem}
+.alist div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2)}
+.alist .ok{color:var(--ok)} .alist .under{color:var(--cat)} .alist .over{color:var(--no)}
+.sortrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--bg2)}
+.sortrow.ok{outline:2px solid var(--ok)} .sortrow.no{outline:2px solid var(--no)}
+.mpbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.mpbar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.mpbar .tr i{display:block;height:100%;border-radius:7px}
+.optsvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.optsvg label{border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;cursor:pointer;background:var(--panel2)}
+.optsvg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.optsvg svg{width:100%;max-width:170px;height:auto}
+.enb{background:color-mix(in srgb,var(--accent) calc(var(--enx) * 60%),var(--panel2))}
+.tok{border:2px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-weight:700;font-size:1.15rem;cursor:grab}
+.tok[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus circle{stroke:var(--accent);stroke-width:4}
+@keyframes shift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@media print{.tools,.rail,.progress,.goals,#aSubmit,#retry,#printB{display:none!important}}
+.digits{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;margin:4px 0}
+.dg{min-width:44px;height:58px;border:2px solid var(--line);background:var(--panel2);border-radius:10px;font-family:var(--mono);font-size:1.9rem;font-weight:700;color:var(--ink);cursor:pointer;position:relative;line-height:1}
+.dg.sign{border:0;background:none;display:inline-grid;place-items:center;cursor:default}
+.dg[aria-pressed="true"]{border-color:var(--accent);background:var(--glow);box-shadow:0 0 0 3px var(--glow)}
+.dg.is-sig{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.dg.is-not{opacity:.45;border-style:dashed;background:transparent}
+.dg:disabled{cursor:default}
+.dg.m-first{outline:3px solid var(--ok);outline-offset:2px}
+.dg.m-kept{background:var(--glow)}
+.dg.m-last{background:var(--accent);color:var(--accent-ink);border:3px solid var(--ink)}
+.dg.m-next{border:3px dashed var(--pos);background:var(--warn-soft)}
+.dg.m-last::after{content:"last kept";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink);opacity:.9}
+.dg.m-next::after{content:"decider";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;font-size:.6rem;font-family:var(--body);white-space:nowrap;color:var(--ink)}
+.dtask{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;margin-top:8px}
+.dtask.done{border-color:var(--ok)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.bignum{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.06em;margin-right:24px}
+.ambz{display:inline-block;border:2px dashed var(--muted);border-radius:6px;padding:0 3px;margin:0 1px;opacity:.75}
+.steplist{margin:14px 0 0;padding-left:22px;display:grid;gap:4px}
+.upbadge{display:inline-block;background:var(--ok);color:var(--particle-edge);font-weight:900;border-radius:6px;padding:0 6px}
+.okcard{border-color:var(--ok)!important}
+.cols{font-family:var(--mono);font-size:1.35rem;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-grid;gap:2px;justify-self:start}
+.crow{display:flex}.crow.res{border-top:2px solid var(--ink);margin-top:4px;padding-top:4px}
+.cop{width:1.4em;color:var(--muted)}
+.cc{width:.9em;text-align:center}.cc.dot{width:.5em}
+.cc.hit{background:var(--accent);color:var(--accent-ink);border-radius:4px}
+.cc.beyond{opacity:.35;text-decoration:line-through}
+.tbl4{border-collapse:collapse;font-size:.92rem;justify-self:start}.tbl4 th,.tbl4 td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}.tbl4 th.eq{font-family:var(--mono);font-size:1.05rem}.tbl4 select{min-width:64px}.tbl4 select.no{border-color:var(--no);outline:2px solid var(--no)}
+.prem{background:var(--bg2);border-radius:8px;padding:8px 10px;margin-top:8px;display:grid;gap:2px}
+.sortrow .chips button{font-size:.8rem}
+.calcpanel{position:fixed;right:16px;bottom:16px;width:320px;max-height:calc(100vh - 32px);overflow:auto;z-index:40;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 18px 50px var(--shadow,rgba(0,0,0,.4));padding:12px;display:grid;gap:8px}
+.calcpanel>*{min-width:0}
+@media (max-width:560px){.calcpanel{left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);bottom:8px;max-height:70vh}.calcout{font-size:1.35rem}.ck{height:40px}}
+.calcin{font-family:var(--mono);font-size:1.05rem;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.calcout{font-family:var(--mono);font-size:1.7rem;font-weight:700;text-align:right;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:2.2em;overflow-x:auto;white-space:nowrap}
+.calcout.err{color:var(--no);font-size:1rem}
+.calckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ck{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:1.05rem;cursor:pointer}
+.ck:hover{border-color:var(--accent)}.ck.op{color:var(--accent)}.ck.eq{grid-column:span 2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.calchist{display:grid;gap:4px;max-height:150px;overflow:auto}
+.ch{display:flex;justify-content:space-between;gap:8px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-family:var(--mono);font-size:.82rem;color:var(--ink);cursor:pointer}
+.ch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch b{white-space:nowrap}
+@media print{#printReport button.dg{display:inline-grid!important;place-items:center}#printReport .dg.is-sig{background:#ddd!important;color:#000!important}}
+.pgwrap{overflow-x:auto;max-width:100%;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.pgrid{display:grid;grid-template-columns:22px repeat(18,minmax(30px,1fr));grid-template-rows:auto repeat(7,auto) 12px auto auto;gap:2px;min-width:600px}
+.pgrid.full{min-width:980px}
+.pg-gh,.pg-ph{border:1px solid transparent;background:none;color:var(--muted);font-family:var(--mono);font-size:.72rem;font-weight:800;cursor:pointer;border-radius:6px;padding:2px 0;align-self:end}.pg-ph{align-self:center}
+.pg-gh:hover,.pg-ph:hover,.pg-gh.on,.pg-ph.on{color:var(--accent-ink);background:var(--accent)}
+.pg-gl,.pg-pl{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}.pg-pl{align-self:center}
+.pg-el{position:relative;display:grid;place-items:center;align-content:center;min-height:36px;padding:1px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--fc,transparent) 26%,var(--panel2));color:var(--ink);font:inherit;line-height:1.05;cursor:pointer;min-width:0;overflow:hidden}
+div.pg-el{cursor:default}
+.pg-el .z{font-size:.55rem;font-family:var(--mono);color:var(--muted)}.pg-el b{font-size:.9rem}.pg-el .nm{font-size:.5rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-el .ms{font-size:.52rem;font-family:var(--mono)}
+.pgrid.full .pg-el{min-height:58px}.pgrid.full .pg-el b{font-size:1rem}
+.pg-el.stl{border-left:3px solid var(--ink)}.pg-el.stb{border-bottom:3px solid var(--ink)}.pg-el.fl{border-left:3px solid var(--ink)}
+.pg-el.dim{opacity:.28}.pg-el.hl{outline:2px solid var(--accent);outline-offset:-1px;z-index:1}.pg-el.hl2{outline:2px dashed var(--accent)}
+.pg-el.sel{outline:3px solid var(--ink);outline-offset:-1px;z-index:2}.pg-el.found{box-shadow:inset 0 0 0 2px var(--ok)}
+.pg-el.blank{background:transparent;border-style:dashed}.pg-el.blank.armed{border-color:var(--accent)}.pg-el.blank.over{background:var(--glow)}
+.pg-fnote{font-size:.68rem;color:var(--muted);align-self:center;text-align:right;padding-right:4px}
+.pg-el:focus-visible{outline:3px solid var(--accent);z-index:3}
+.bigtile{display:grid;justify-items:center;align-content:center;gap:2px;width:120px;min-height:130px;border:2px solid var(--ink);border-radius:10px;background:color-mix(in srgb,var(--fc,transparent) 22%,var(--panel));padding:8px;flex:0 0 auto}
+.bigtile .z{font-family:var(--mono);font-size:1.1rem}.bigtile b{font-family:var(--display);font-size:2.4rem;line-height:1}.bigtile .nm{font-size:.9rem}.bigtile .ms{font-family:var(--mono);font-size:1rem}
+.elinfo{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bohrbox{max-width:260px;margin-top:6px}.bohr{width:100%;max-width:240px;height:auto;display:block}
+.pinfo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);margin-top:8px}.pinfo p{margin:4px 0}
+.ecard{display:grid;gap:1px;width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:grab;position:relative;font-size:.8rem;color:var(--ink)}
+.ecard b{font-family:var(--display);font-size:1.5rem;line-height:1}.ecard .nm{font-weight:700}.ecard .ms{font-family:var(--mono);font-size:.78rem}.ecard .ds{font-size:.72rem;color:var(--muted)}.ecard .ic{position:absolute;right:6px;top:4px}
+.ecard.picked,.mtile.picked{outline:3px solid var(--accent);outline-offset:1px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin:6px 0}
+.bins5{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0}.bins5 .bin{min-height:140px;align-content:start;display:flex;flex-wrap:wrap;gap:6px}.bins5 .bin.armed{border-color:var(--accent)}
+.binname{width:100%;font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink)}
+.massline{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}.mchip{border:2px solid var(--fc);border-radius:8px;padding:2px 6px;font-family:var(--mono);font-size:.8rem}
+.sortlist{display:grid;gap:6px;margin:6px 0}.srow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.srow.okq{border-color:var(--ok)}.srow.noq{border-color:var(--no)}
+.timeline{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin-bottom:6px}.timeline button{flex:0 0 auto;display:grid;gap:1px;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-width:130px}
+.timeline button[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--glow)}.timeline button.done{border-color:var(--ok)}.timeline .yr{font-family:var(--mono);font-size:.75rem;color:var(--accent)}.timeline small{color:var(--ok)}
+.triad{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;display:grid;gap:6px}.tcards{display:flex;gap:8px;flex-wrap:wrap}.tcard{display:grid;justify-items:center;min-width:86px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.tcard b{font-size:1.4rem}.tcard.mid{border:2px solid var(--accent)}.tcard .ms{font-family:var(--mono)}
+.piano{display:flex;gap:2px;margin:6px 0}.piano span{width:34px;height:56px;border:1px solid var(--ink);border-radius:0 0 6px 6px;display:grid;align-items:end;justify-items:center;font-family:var(--mono);font-size:.8rem;padding-bottom:4px;background:var(--panel)}.piano span.hl{background:var(--accent);color:var(--accent-ink)}
+.octgrid{display:grid;gap:4px;max-width:560px;margin:8px 0}.octc{display:grid;justify-items:center;padding:4px;border-radius:8px;border:2px solid var(--fc);background:color-mix(in srgb,var(--fc) 18%,var(--panel))}.octc b{font-size:1.1rem}.octc span{font-family:var(--mono);font-size:.72rem}
+.octgrid.small7{max-width:420px}
+.mendwrap{overflow-x:auto;max-width:100%}.mend{border-collapse:collapse;margin:6px 0;font-size:.85rem}.mend th,.mend td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:46px}.mend td span{display:block;font-family:var(--mono);font-size:.72rem;color:var(--muted)}.mend td b{font-size:1rem}
+.mgap{display:grid;justify-items:center;width:100%;border:2px dashed var(--accent);border-radius:8px;background:var(--glow);color:var(--ink);font:inherit;font-weight:900;font-size:1.1rem;cursor:pointer;padding:2px}.gap span{font-size:.7rem;font-family:var(--mono);font-weight:400}.mgap.seen{border-style:solid}.mgap.target{border-color:#ea580c;background:color-mix(in srgb,#ea580c 18%,transparent)}
+.mosg{width:100%;max-width:340px;height:auto}.mosrow,.ordrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mtile{display:grid;justify-items:center;min-width:64px;padding:6px;border:2px solid var(--fc,var(--line));border-radius:8px;background:color-mix(in srgb,var(--fc,transparent) 16%,var(--panel));color:var(--ink);font:inherit;cursor:pointer}.mtile b{font-size:1.3rem}.mtile .z,.mtile .ms{font-family:var(--mono);font-size:.75rem}.mtile small{font-size:.65rem;color:var(--muted)}
+.anat{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.anrow{display:flex;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:8px}.anrow.okq{border-color:var(--ok)}.anrow.noq{border-color:var(--no)}.anrow .mono{min-width:64px;font-weight:800}
+.locq{font-size:1.05rem}.locq .big{font-size:1.6rem;color:var(--accent);font-family:var(--display)}
+.nbt{font-size:.78rem}.reveal{border:2px solid var(--accent)!important}.okcard{border-color:var(--ok)!important}
+.idbox{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.chips.nums button{min-width:36px;justify-content:center}
+.bohr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bohr3 figure{margin:0;display:grid;justify-items:center;text-align:center;font-size:.8rem}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.badge.cur{border-color:var(--accent);color:var(--accent)}
+.amsg{min-height:1.4em;font-weight:700}.atray .mtile{min-width:58px}.pg-el.placed{border-style:solid}
+.fq .badge{margin-left:4px}.nextbar{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:14px}
+.donecard{border:2px solid var(--ok)!important;background:color-mix(in srgb,var(--ok) 10%,var(--panel))}.donecard h3{font-size:1.4rem}
+@media (max-width:620px){.bohr3{grid-template-columns:1fr}.ecard{width:calc(50% - 8px)}.bigtile{width:100px;min-height:112px}.bigtile b{font-size:2rem}}
+#printReport .pgwrap{overflow:visible}#printReport .pgrid{min-width:0}#printReport .pg-el,#printReport .pg-gh,#printReport .pg-ph{display:grid!important}
+.pinfo:has(.bohrbox){display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.pinfo .elinfo{flex:1 1 480px}.bohrbox{flex:0 0 230px;margin-top:0}
+.ptgrid8{display:grid;grid-template-columns:24px repeat(8,minmax(0,1fr));gap:3px;max-width:520px}.ptgrid8 .hd{font-size:.7rem;color:var(--muted);text-align:center;font-family:var(--mono);align-self:center}
+.ptc.el{min-height:40px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;cursor:pointer;display:grid;place-items:center;line-height:1.05;padding:2px}.ptc.el b{font-size:.95rem}.ptc .v{font-size:.62rem;font-family:var(--mono)}
+.ptc.el.sel{outline:3px solid var(--ink);outline-offset:-1px}.ptc.el.okc{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel2))}.ptc.el.noc{border-color:var(--no)}
+.chips .ptc.el{min-width:46px}
+.ionbox{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:8px 0}.bigion{font-family:var(--mono);font-size:3rem;font-weight:900;min-width:120px;text-align:center}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:0;flex:1 1 240px}.info div{border-bottom:1px solid var(--line);padding:3px 0}.info dt{font-size:.75rem;color:var(--muted)}.info dd{margin:0;font-weight:700}
+.pr1{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pr1 select.ok{border-color:var(--ok)}.pr1 select.no{border-color:var(--no);outline:2px solid var(--no)}
+.bigf{font-family:var(--mono);font-size:1.6rem;margin:0}
+.builder{display:grid;gap:10px;margin-top:8px}.banks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.banks .chips button{font-family:var(--mono);font-weight:700}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:10px}.work.over{border-color:var(--accent);background:var(--glow)}
+.wcol{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;align-items:center}.wcol .row{flex-basis:100%}
+.itile{display:inline-grid;place-items:center;min-width:54px;height:54px;padding:0 8px;border-radius:50%;font-family:var(--mono);font-weight:800;font-size:1rem;border:2px solid}.itile.poly{border-radius:12px}
+.itile.cat{background:color-mix(in srgb,#d97706 22%,var(--panel2));border-color:#d97706}.itile.ani{background:color-mix(in srgb,#7c3aed 20%,var(--panel2));border-color:#7c3aed}
+.charges{font-family:var(--mono);margin:0}.okt{color:var(--ok)}.not{color:var(--no)}
+.fin{font-family:var(--mono);font-size:1.05rem;max-width:200px}.fprev{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--accent);min-width:60px}.fprevbig{font-family:var(--mono);font-size:1.2rem;margin:0}
+.pq{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.pq.okq{border-color:var(--ok)}.pq.noq{border-color:var(--no)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bin{min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start}.bin>b{text-align:center;font-size:.85rem}.bin.over{border-color:var(--accent);background:var(--glow)}.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sitem{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel2);display:grid;gap:4px;cursor:grab;min-width:150px}.sitem.okq{border-color:var(--ok)}.sitem.noq{border-color:var(--no)}.sbtns{display:flex;gap:4px;flex-wrap:wrap}
+.ptc.el.k-metal{background:color-mix(in srgb,#d97706 18%,var(--panel2))}.ptc.el.k-nonmetal{background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}.ptc.el.k-metalloid{background:repeating-linear-gradient(45deg,var(--panel2) 0 5px,var(--line) 5px 6px)}
+.sysvg{width:100%;max-width:330px;height:auto;display:block}.labrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.zoomwrap{flex:0 0 180px;display:grid;gap:4px}.zoom{width:100%;height:auto}
+.bins3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bins3 .bin{min-height:110px}.eqline{font-family:var(--mono);font-size:1.4rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eqslot{min-width:56px;height:46px;border:2px dashed var(--line);border-radius:10px;background:var(--panel2);font-family:var(--mono);font-size:1.2rem;font-weight:800;color:var(--ink);cursor:pointer}.eqslot.fill{border-style:solid;border-color:var(--accent)}
+.formula{display:grid;justify-items:center;gap:4px;border:2px solid var(--accent);border-radius:14px;padding:10px;margin:6px 0}.formula b{font-family:var(--display);font-size:1.6rem;color:var(--accent)}.nextbar{margin-top:14px;display:flex;justify-content:flex-end}.donecard{border:2px solid var(--ok)!important;background:color-mix(in srgb,var(--ok) 10%,var(--panel))}.donecard h3{font-size:1.4rem}#rail button.locked{opacity:.55}
+@media (max-width:620px){.bins3{grid-template-columns:1fr}}
+.gsv{width:100%;max-width:320px;height:auto;display:block;margin:0 auto;background:var(--panel2);border-radius:10px}.gsv.sm{max-width:200px}.gfig{margin:0;display:grid;justify-items:center;gap:4px;text-align:center}
+.gauges{display:flex;flex-wrap:wrap;gap:8px}.gauge{border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:grid;min-width:110px;background:var(--panel2)}.gauge span{font-size:.72rem;color:var(--muted)}.gauge b{font-family:var(--mono);font-size:1.3rem;color:var(--accent)}.gauge small{font-size:.68rem;color:var(--muted)}
+.hist{display:flex;align-items:flex-end;gap:4px;height:70px;border-bottom:1px solid var(--line);max-width:220px}.hist i{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+.dread{font-family:var(--mono);margin:4px 0}.dread b{color:var(--accent)}.pbanner{font-weight:900;color:var(--ok);min-height:1.3em}.dev.ok{color:var(--ok)}.dev.warn{color:#d97706}.dev.no{color:var(--no)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.bignum{font-family:var(--display);font-size:4.5rem;font-weight:900;text-align:center;color:var(--accent);line-height:1}.molfig{margin:0;display:grid;justify-items:center;gap:2px}.wrongx{text-decoration:line-through;text-decoration-color:var(--no)}.prefdet{margin:8px 0}.prefdet summary{cursor:pointer;font-weight:700}.tbl4.pref{max-width:240px}
+h3.subh{margin:18px 0 0}.wide>.stack,.wide>.note{align-self:start}
+@media (max-width:560px){.bins,.banks,.work{grid-template-columns:1fr}.bigion{font-size:2.3rem}.ptc.el b{font-size:.78rem}.ptc .v{font-size:.5rem}}
+.ptgrid8{width:100%}.ptgrid8 .ptc.el{min-width:0;overflow:hidden}.ptgrid8>*{min-width:0}
+#printReport{display:none}
+.prblocked{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(560px,calc(100vw - 24px));background:var(--panel);border:2px solid #d97706;border-radius:12px;padding:12px 40px 12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:.92rem}.prblocked .btn{position:absolute;top:6px;right:6px}@media print{.prblocked{display:none!important}}
+.prpanel{margin-top:14px;border:1px solid var(--accent);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+@media print{
+ body.printing>*{display:none!important}
+ body.printing>#printReport{display:block!important}
+ body.printing{background:#fff!important;padding:0!important;font-size:10.5pt}
+ #printReport{color:#111}
+ #printReport button,#printReport input[type=range],#printReport [data-hint]{display:none!important}
+ #printReport button.term{display:inline!important;color:inherit;text-decoration:none;padding:0;border:0;background:none}
+ #printReport .chips button[aria-pressed="true"],#printReport .tchips button[aria-current="true"]{display:inline-flex!important;border:1px solid #333!important;box-shadow:none!important}
+ #printReport .pr-mod{break-before:page}
+ #printReport .card,#printReport .stage{background:#fff!important;border:1px solid #bbb!important;box-shadow:none!important}
+ #printReport .fq,#printReport fieldset,#printReport .ro,#printReport svg,#printReport .pr-fig,#printReport table,#printReport .note{break-inside:avoid}
+ #printReport .wide,#printReport .grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+ #printReport svg.big{max-height:300px}
+ #printReport textarea{border:1px solid #888;min-height:0;height:auto;white-space:pre-wrap}
+ #printReport .pr-cover h1{font-size:22pt;margin:4px 0 10px}
+ #printReport .pr-tag{font-family:var(--mono);font-size:8pt;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:6px}
+ #printReport table.pr-info,#printReport table.pr-status{width:100%;border-collapse:collapse;margin:8px 0}
+ #printReport table.pr-info th,#printReport table.pr-info td,#printReport table.pr-status th,#printReport table.pr-status td{border:1px solid #999;padding:5px 8px;text-align:left}
+ #printReport table.pr-info td{min-width:140px}
+ #printReport .pr-rep{white-space:pre-wrap;font-family:var(--mono);font-size:9pt;border:1px solid #999;padding:8px;border-radius:6px}
+ #printReport .pr-sign{margin-top:24px}
+ #printReport .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #printReport .pr-fig{margin:0;border:1px solid #bbb;border-radius:6px;padding:6px;display:grid;gap:4px;justify-items:center}
+ #printReport .pr-fig svg{max-width:100%;max-height:150px}
+ @page{margin:12mm}
+}
+</style>
+
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · The periodic table · Interactive investigation</p><h1>Periodic Table Development Lesson</h1>
+    <p class="sub">From Mendeleev to the modern periodic table</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">45 min (full + Architect)</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="calcBtn" aria-expanded="false" aria-controls="calcPanel">🧮 Calculator</button>
+    <button class="btn ghost sm" id="printBtn" aria-expanded="false">PRINT</button>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn" aria-pressed="false">Read aloud: off</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How did scientists develop the periodic table, and how does its modern organization help us predict the properties of elements?</p>
+    <p><b>Today I will</b> investigate the historical development of the periodic table and explore how elements are organized into groups and periods.</p>
+    <p><b>So I can</b> explain how the periodic table is organized and use an element’s position to predict its characteristics.</p>
+    <div><b>I am successful when I can:</b><ol><li>Describe the contributions of early scientists to the development of the periodic table.</li><li>Explain how Döbereiner grouped elements into triads.</li><li>Explain Newlands’ Law of Octaves.</li><li>Describe how Mendeleev arranged elements and predicted missing elements.</li><li>Explain how Moseley’s work led to arranging elements by atomic number.</li><li>State the Modern Periodic Law.</li><li>Identify atomic number, chemical symbol, element name and average atomic mass on an element tile.</li><li>Explain how the modern periodic table is organized.</li><li>Identify the 18 groups and 7 periods.</li><li>Describe the similarities among elements in the same group.</li><li>Explain the relationship between periods and occupied principal energy levels for main-group elements.</li><li>Identify major element families.</li><li>Locate metals, nonmetals and metalloids.</li><li>Use the periodic table to identify and predict basic element characteristics.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-1. The periodic table follows the 2025 NYS Reference Tables for Physical Science: Chemistry (page 1; data from the CRC Handbook, 104th ed.). Groups numbered 1–18 (IUPAC).</p></div></details>
+  <div class="prpanel" id="prPanel" hidden></div>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+
+/* ---------- state ---------- */
+const KEY='periodic-table-dev-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,
+ m1:{bin:{},names:{},chk:false,sortMass:false,q:{},r1:'',r2:''},
+ m2:{stop:'',lav:{},lavChk:false,tri:{},nwLen:5,nwOK:false,md:{},gap:null,mord:'mass',mo:{},q:{}},
+ m3:{p:{},chk:false,tries:0,rev:false,ga:{},gaChk:false,gaRev:false,fin:'',finChk:false,finOK:false},
+ m4:{sel:null,loc:0,found:[],lbl:{},lchk:false,ord:null,oPick:null,oChk:false,reg:'',cls:{},cChk:false,q:{}},
+ m5:{g:null,p:null,gSeen:{},pSeen:{},sh:{},shChk:false,gp:{},gpChk:false,id:0,ig:null,ip:null,pr:{},q:{}},
+ mx:{pl:{},paint:{},brush:'alkali',fChk:false,my:0,msg:''},
+ m6:{a:{},sub:false,res:null,first:null},name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+const mcOK=(q,st,k)=>st[k]!=null&&q.o[st[k]][1];
+
+/* ---------- exact decimal engine (BigInt; no binary floating point) ---------- */
+const SUPN={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+const normIn=t=>String(t==null?'':t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>SUPN[c]).replace(/[\s,]+/g,'').replace(/[−–]/g,'-').replace(/[×xX*·]/g,'x');
+function parseNum(t){const s=normIn(t);if(!s)return null;const m=s.match(/^([+-]?)(\d*\.?\d*)(?:(?:x10\^?|[eE])([+-]?\d+))?$/);if(!m||!/\d/.test(m[2]))return null;return {neg:m[1]==='-',mant:m[2],exp:m[3]!=null?parseInt(m[3],10):0,sci:m[3]!=null}}
+function toDec(p){let [ip,fp='']=p.mant.split('.');ip=ip||'0';let digits=(ip+fp).replace(/^0+(?=\d)/,'');let s=fp.length-p.exp,n=BigInt(digits||'0');if(s<0){n*=10n**BigInt(-s);s=0}return {n:p.neg?-n:n,s}}
+const D=t=>{const p=parseNum(t);return p?toDec(p):null};
+const P10=k=>10n**BigInt(k);
+function align(a,b){const s=Math.max(a.s,b.s);return [a.n*P10(s-a.s),b.n*P10(s-b.s),s]}
+const dAdd=(a,b)=>{const [x,y,s]=align(a,b);return {n:x+y,s}},dSub=(a,b)=>{const [x,y,s]=align(a,b);return {n:x-y,s}},dMul=(a,b)=>({n:a.n*b.n,s:a.s+b.s});
+const dDiv=(a,b)=>({n:(a.n*P10(b.s+40))/(b.n*P10(a.s)),s:40});
+const dEq=(a,b)=>{const [x,y]=align(a,b);return x===y};
+const dAbs=a=>({n:a.n<0n?-a.n:a.n,s:a.s});
+function dRound(a,place){if(place>=a.s)return {n:a.n*P10(place-a.s),s:place};const f=P10(a.s-place);let q=a.n/f;const r=a.n%f,ar=r<0n?-r:r;if(ar*2n>=f)q+=a.n<0n?-1n:1n;return place>=0?{n:q,s:place}:{n:q*P10(-place),s:0}}
+function msd(a){const d=(a.n<0n?-a.n:a.n).toString();return d.length-1-a.s}
+function roundSig(a,k){if(a.n===0n)return {dec:{n:0n,s:Math.max(0,k-1)},place:Math.max(0,k-1)};let place=k-1-msd(a),r=dRound(a,place);if(r.n!==0n&&msd(r)>msd(a)){place-=1;r=dRound(r,place)}return {dec:r,place}}
+function dStr(a){const neg=a.n<0n;let d=(neg?-a.n:a.n).toString();if(a.s>0){d=d.padStart(a.s+1,'0');d=d.slice(0,-a.s)+'.'+d.slice(-a.s)}return (neg?'-':'')+d}
+const SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const supStr=n=>String(n).split('').map(c=>SUPS[c]).join('');
+function sciStr(a,k){const r=roundSig(a,k).dec,neg=r.n<0n,e=r.n===0n?0:msd(r);let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';d=d.padEnd(k,'0').slice(0,k);return (neg?'−':'')+d[0]+(k>1?'.'+d.slice(1):'')+' × 10'+supStr(e)}
+/* best display of a value rounded to k sig figs (scientific notation when trailing zeros would be ambiguous) */
+function fmtSig(a,k){const {dec,place}=roundSig(a,k);if(place>0)return dStr(dec).replace('-','−');const s=dStr(dec);if(place===0&&!/0$/.test(s.replace('-','')))return s.replace('-','−');return sciStr(a,k)}
+const fmtPlace=(a,place)=>dStr(dRound(a,place)).replace('-','−');
+/* significant figures of a typed number */
+function sigOf(t){const p=parseNum(t);if(!p)return null;const m=p.mant,hasDot=m.includes('.'),ds=m.replace('.',''),first=ds.search(/[1-9]/),fp=(m.split('.')[1]||'');
+ const dp=fp.length-p.exp;if(first<0){const c=Math.max(1,fp.length);return {min:c,max:c,amb:false,dp,sci:p.sci,p}}
+ let last=ds.length-1;if(!hasDot)while(last>first&&ds[last]==='0')last--;const min=last-first+1,max=hasDot?min:ds.length-first;return {min,max,amb:max>min,dp,sci:p.sci,p}}
+const PLACE={'-2':'hundreds place','-1':'tens place','0':'ones place','1':'tenths place','2':'hundredths place','3':'thousandths place','4':'ten-thousandths place'};
+const placeName=p=>PLACE[p]||(p+' decimal places');
+const sfWord=n=>n+' significant figure'+(n===1?'':'s');
+/* grade a typed answer. spec: {sig:k} | {dp:place} ; exact = unrounded true value (Dec) */
+function grade(input,exact,spec,opt={}){const si=sigOf(input);if(!si)return {ok:false,kind:'format',msg:'Enter a number such as 4.57, 0.0068, or 3.5 × 10³ (you can type 3.5x10^3).'};
+ const v=toDec(si.p),target=spec.sig!=null?roundSig(exact,spec.sig).dec:dRound(exact,spec.dp),best=spec.sig!=null?fmtSig(exact,spec.sig):fmtPlace(exact,spec.dp);
+ const valOK=dEq(v,target),precOK=spec.sig!=null?(si.min<=spec.sig&&spec.sig<=si.max):(si.dp===spec.dp);
+ if(opt.needSci===true&&!si.sci)return {ok:false,kind:'form',msg:'Write this answer in scientific notation (for example 4.5 × 10³).'};
+ if(opt.needSci===false&&si.sci)return {ok:false,kind:'form',msg:'Write this answer in standard (ordinary) form, not scientific notation.'};
+ if(valOK&&precOK){if(si.amb&&spec.sig!=null&&(S.level===4||opt.strictAmb))return {ok:false,kind:'precision',msg:`${input} is ambiguous: its trailing zeros may or may not be significant. Write ${best} to show exactly ${sfWord(spec.sig)}.`};
+  return {ok:true,amb:si.amb&&spec.sig!=null,best,msg:si.amb&&spec.sig!=null?`Correct value. Tip: ${best} shows the precision without ambiguous zeros.`:''}}
+ const desc=si.amb?`${si.min}–${si.max} significant figures (ambiguous)`:sfWord(si.min);
+ const precMsg=spec.sig!=null?`Right digits, wrong precision: your answer has ${desc}, but it needs ${sfWord(spec.sig)}.${opt.why?' '+opt.why:''}`:`Right digits, wrong precision: your answer goes to the ${placeName(si.dp)}, but it must be rounded to the ${placeName(spec.dp)}.${opt.why?' '+opt.why:''}`;
+ if(valOK)return {ok:false,kind:'precision',msg:precMsg+(spec.sig!=null&&si.max<spec.sig?' Don’t drop zeros that show precision.':'')};
+ const extra=spec.sig!=null?si.min-spec.sig:si.dp-spec.dp;
+ if(dEq(v,exact)||(extra>=3&&si.dp>=0&&dEq(v,dRound(exact,si.dp))))return {ok:false,kind:'unrounded',msg:'That is the full calculator display. Round it to show only the precision the measurements justify.'};
+ const own=spec.sig!=null?(si.min===si.max?roundSig(exact,si.min).dec:null):(si.dp>=0?dRound(exact,si.dp):null);
+ if(own&&dEq(v,own))return {ok:false,kind:'precision',msg:precMsg};
+ return {ok:false,kind:'value',msg:opt.valueMsg||'The number itself is off. Recheck the arithmetic or the rounding (a discarded 5–9 rounds the last kept digit up).'}}
+/* per-character classification for the digit highlighter */
+function charKinds(str){const ch=[...str],dig=ch.map((c,i)=>/\d/.test(c)?i:-1).filter(i=>i>=0),hasDot=str.includes('.'),first=dig.find(i=>ch[i]!=='0');
+ let last=hasDot?dig[dig.length-1]:[...dig].reverse().find(i=>ch[i]!=='0');
+ return ch.map((c,i)=>{let k;if(c==='.')k='dot';else if(c==='-'||c==='−')k='sign';else if(first==null||i<first)k='lead';else if(i>last)k='amb';else if(c!=='0')k='nz';else k=dig.some(j=>j>i&&ch[j]!=='0')?'captive':'trail';return {c,k,sig:k==='nz'||k==='captive'||k==='trail'}})}
+const WHY={lead:'Leading zeros (before the first nonzero digit) are placeholders that locate the decimal point. They are not significant.',captive:'Zeros between nonzero digits (captive zeros) are always significant.',trail:'A trailing zero after a decimal point was recorded on purpose, so it is significant.',amb:'Trailing zeros in a whole number with no decimal point are ambiguous: they may or may not have been measured.',dot:'The decimal point is not a digit. Only digits can be significant.',nz:'All nonzero digits are significant.'};
+/* ---------- glossary (Periodic Table Development) ---------- */
+const GL=[['element','A pure substance made of only one kind of atom; it cannot be broken down by chemical means.','oxygen, O'],
+ ['periodic table','A chart that arranges all known elements by increasing atomic number so that elements with similar properties fall in the same column.','the 2025 Reference Table, page 1'],
+ ['periodic law','The properties of elements show recurring (periodic) patterns when the elements are arranged in order of increasing atomic number.','Li, Na and K repeat similar properties'],
+ ['atomic number','The number of protons in the nucleus of an atom. It identifies the element and sets its order in the modern table.','Na: atomic number 11'],
+ ['atomic mass','The average atomic mass shown on the table: the weighted average of the masses of an element’s naturally occurring isotopes, in atomic mass units (u). It is not the mass number of one atom.','Cl: 35.45'],
+ ['group','A vertical column of the periodic table. There are 18 groups (IUPAC numbering 1–18).','Group 17: F, Cl, Br, I'],
+ ['period','A horizontal row of the periodic table. There are 7 periods.','Period 3: Na through Ar'],
+ ['element family','A set of elements in the same group (or region) with similar properties and a family name.','the halogens'],
+ ['triad','Döbereiner’s group of three chemically similar elements; the middle element’s atomic mass is close to the average of the other two.','Li 7, Na 23, K 39'],
+ ['law of octaves','Newlands’ observation (1865) that, in order of atomic weight, similar properties seemed to repeat every eighth element, like notes in a musical scale.','Li … Na … K'],
+ ['alkali metal','An element in Group 1 (except hydrogen): a soft, very reactive metal with 1 valence electron that forms +1 ions.','Na'],
+ ['alkaline earth metal','An element in Group 2: a reactive metal with 2 valence electrons that forms +2 ions.','Mg, Ca'],
+ ['transition metal','An element in Groups 3–12. Most are hard, shiny conductors, and many form ions with more than one charge.','Fe, Cu, Ni'],
+ ['halogen','An element in Group 17: a reactive nonmetal with 7 valence electrons that usually forms −1 ions.','Cl'],
+ ['noble gas','An element in Group 18 with a full outer shell and very low reactivity.','Ne, Ar'],
+ ['metal','An element that is usually shiny, malleable and a good conductor of heat and electricity. Metals are left of the staircase line.','Fe, Na'],
+ ['nonmetal','An element that is usually dull, brittle (if solid) and a poor conductor. Nonmetals are right of the staircase line, plus hydrogen.','S, Cl'],
+ ['metalloid','An element with some metallic and some nonmetallic properties, found along the staircase line. Lists differ slightly between references.','Si, As'],
+ ['valence electron','An electron in the outermost occupied shell of an atom.','Na (2-8-1) has 1 valence electron'],
+ ['electron configuration','The arrangement of electrons in the energy levels (shells) of an atom.','Cl: 2-8-7'],
+ ['energy level','A shell (principal energy level) in which electrons are found around the nucleus.','Na has 3 occupied energy levels'],
+ ['lanthanoid','One of the elements lanthanum through lutetium (57–71) in Period 6. Most are shown in a separate row below the main table.','Ce, Nd'],
+ ['actinoid','One of the elements actinium through lawrencium (89–103) in Period 7. Most are shown in a separate row below the main table.','U, Pu']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div class="eq">${g[2]}</div></div>`;
+ $$('#gloss [data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+/* ==== MODULES ==== */
+/* ---------- 2025 NYS Reference Table data (page 1; source CRC Handbook 104th ed.) ---------- */
+const PTRAW='H,Hydrogen,1.01|He,Helium,4.00|Li,Lithium,6.94|Be,Beryllium,9.01|B,Boron,10.81|C,Carbon,12.01|N,Nitrogen,14.01|O,Oxygen,16.00|F,Fluorine,19.00|Ne,Neon,20.18|Na,Sodium,22.99|Mg,Magnesium,24.31|Al,Aluminum,26.98|Si,Silicon,28.09|P,Phosphorus,30.97|S,Sulfur,32.06|Cl,Chlorine,35.45|Ar,Argon,39.95|K,Potassium,39.10|Ca,Calcium,40.08|Sc,Scandium,44.96|Ti,Titanium,47.87|V,Vanadium,50.94|Cr,Chromium,52.00|Mn,Manganese,54.94|Fe,Iron,55.85|Co,Cobalt,58.93|Ni,Nickel,58.69|Cu,Copper,63.55|Zn,Zinc,65.38|Ga,Gallium,69.72|Ge,Germanium,72.63|As,Arsenic,74.92|Se,Selenium,78.97|Br,Bromine,79.90|Kr,Krypton,83.80|Rb,Rubidium,85.47|Sr,Strontium,87.62|Y,Yttrium,88.91|Zr,Zirconium,91.22|Nb,Niobium,92.91|Mo,Molybdenum,95.95|Tc,Technetium,|Ru,Ruthenium,101.07|Rh,Rhodium,102.91|Pd,Palladium,106.42|Ag,Silver,107.87|Cd,Cadmium,112.41|In,Indium,114.82|Sn,Tin,118.71|Sb,Antimony,121.76|Te,Tellurium,127.60|I,Iodine,126.90|Xe,Xenon,131.29|Cs,Cesium,132.91|Ba,Barium,137.33|La,Lanthanum,138.91|Ce,Cerium,140.12|Pr,Praseodymium,140.91|Nd,Neodymium,144.24|Pm,Promethium,|Sm,Samarium,150.36|Eu,Europium,151.96|Gd,Gadolinium,157.25|Tb,Terbium,158.93|Dy,Dysprosium,162.50|Ho,Holmium,164.93|Er,Erbium,167.26|Tm,Thulium,168.93|Yb,Ytterbium,173.04|Lu,Lutetium,174.97|Hf,Hafnium,178.49|Ta,Tantalum,180.95|W,Tungsten,183.84|Re,Rhenium,186.21|Os,Osmium,190.23|Ir,Iridium,192.22|Pt,Platinum,195.08|Au,Gold,196.97|Hg,Mercury,200.59|Tl,Thallium,204.38|Pb,Lead,207.2|Bi,Bismuth,208.98|Po,Polonium,|At,Astatine,|Rn,Radon,|Fr,Francium,|Ra,Radium,|Ac,Actinium,|Th,Thorium,232.04|Pa,Protactinium,231.04|U,Uranium,238.03|Np,Neptunium,|Pu,Plutonium,|Am,Americium,|Cm,Curium,|Bk,Berkelium,|Cf,Californium,|Es,Einsteinium,|Fm,Fermium,|Md,Mendelevium,|No,Nobelium,|Lr,Lawrencium,|Rf,Rutherfordium,|Db,Dubnium,|Sg,Seaborgium,|Bh,Bohrium,|Hs,Hassium,|Mt,Meitnerium,|Ds,Darmstadtium,|Rg,Roentgenium,|Cn,Copernicium,|Nh,Nihonium,|Fl,Flerovium,|Mc,Moscovium,|Lv,Livermorium,|Ts,Tennessine,|Og,Oganesson,';
+const PT=[null].concat(PTRAW.split('|').map((r,i)=>{const [sym,name,mass]=r.split(',');return {z:i+1,sym,name,mass}}));
+const ZOF=Object.fromEntries(PT.slice(1).map(e=>[e.sym,e.z]));
+function posOf(z){/* [row, col] in the 2025 layout; rows 1–7 main table, 9–10 f-block rows (columns 5–18) */
+ if(z===1)return [1,1];if(z===2)return [1,18];
+ const P=[[3,10,2],[11,18,3],[19,36,4],[37,54,5],[55,86,6],[87,118,7]];
+ for(const [a,b,p] of P)if(z>=a&&z<=b){if(p<=3){const o=z-a;return [p,o<2?o+1:o+11]}
+  if(p<=5)return [p,z-a+1];const lo=p===6?57:89;if(z<lo)return [p,z-a+1];if(z===lo)return [p,3];if(z<=lo+14)return [p===6?9:10,z-lo+4];return [p,z-lo-11]}}
+const perOf=z=>{const r=posOf(z)[0];return r===9?6:r===10?7:r};
+const grpOf=z=>{const [r,c]=posOf(z);return r>=9?null:c};
+const METALLOID=new Set([5,14,32,33,51,52]);
+const NONMET=new Set([1,2,6,7,8,9,10,15,16,17,18,34,35,36,53,54,85,86]);
+function clsOf(z){if(z>=104)return 'synthetic';if(METALLOID.has(z))return 'metalloid';return NONMET.has(z)?'nonmetal':'metal'}
+function famOf(z){const g=grpOf(z),r=posOf(z)[0];if(z===1)return 'hydrogen';if(r===9||z===57)return 'lanthanoid';if(r===10||z===89)return 'actinoid';
+ if(g===1)return 'alkali';if(g===2)return 'alkaline';if(g>=3&&g<=12)return 'transition';if(g===17)return 'halogen';if(g===18)return 'noble';
+ if(METALLOID.has(z))return 'metalloid';return clsOf(z)==='nonmetal'?'othernon':'othermetal'}
+const FAMN={alkali:'Alkali metal',alkaline:'Alkaline earth metal',transition:'Transition metal',halogen:'Halogen',noble:'Noble gas',lanthanoid:'Lanthanoid',actinoid:'Actinoid',hydrogen:'Hydrogen (a nonmetal; not an alkali metal)',metalloid:'Metalloid',othernon:'Nonmetal',othermetal:'Metal (main group)'};
+function shellsOf(z){/* ground-state shell arrangement for main-group elements Z ≤ 88 (instructional) */
+ const g=grpOf(z),p=perOf(z);if(z>88||g==null||(g>=3&&g<=12))return null;if(z<=2)return [z];const v=g<=2?g:g-10;
+ const core={2:[2],3:[2,8],4:g<=2?[2,8,8]:[2,8,18],5:g<=2?[2,8,18,8]:[2,8,18,18],6:g<=2?[2,8,18,18,8]:[2,8,18,32,18],7:[2,8,18,32,18,8]}[p];return core.concat(v)}
+const valOf=z=>{const s=shellsOf(z);return s?s[s.length-1]:null};
+const massTxt=z=>PT[z].mass?PT[z].mass:'—';
+const FAMC={alkali:'#f97316',alkaline:'#eab308',transition:'#60a5fa',halogen:'#22c55e',noble:'#c084fc',lanthanoid:'#f472b6',actinoid:'#fb7185',hydrogen:'#94a3b8',metalloid:'#2dd4bf',othernon:'#a3e635',othermetal:'#94a3b8'};
+const CLSC={metal:'#60a5fa',nonmetal:'#a3e635',metalloid:'#2dd4bf',synthetic:'#64748b'};
+/* staircase (2025 table): left of B, under B, Al|Si, under Si, Ge|As, under As, Sb|Te, under Te, Po|At */
+const STAIR_L=new Set([5,14,33,52,85]),STAIR_B=new Set([5,14,33,52]);
+/* periodic table grid. o: {hl:z=>class|'', sel:z, tile:'full'|'sym', heads:true, click:true, color:z=>css, blank:z=>bool, cellHTML:z=>html, stair:true, id} */
+function ptGrid(o={}){const cells=[];const tile=o.tile||'sym';
+ cells.push(`<div class="pg-c pg-corner" style="grid-row:1;grid-column:1"></div>`);
+ for(let g=1;g<=18;g++){const r=g===1||g===18?1:(g===2||g>=13?2:4);cells.push(o.heads?`<button type="button" class="pg-gh ${o.gsel===g?'on':''}" data-gh="${g}" style="grid-row:${r};grid-column:${g+1}" aria-label="Group ${g}">${g}</button>`:`<span class="pg-gl" style="grid-row:${r};grid-column:${g+1}">${g}</span>`)}
+ for(let p=1;p<=7;p++)cells.push(o.heads?`<button type="button" class="pg-ph ${o.psel===p?'on':''}" data-ph="${p}" style="grid-row:${p+1};grid-column:1" aria-label="Period ${p}">${p}</button>`:`<span class="pg-pl" style="grid-row:${p+1};grid-column:1">${p}</span>`);
+ for(let z=1;z<=118;z++){const [r,c]=posOf(z),e=PT[z],row=r<=7?r+1:r+1,hc=o.hl?o.hl(z):'',bl=o.blank&&o.blank(z),col=o.color?o.color(z):'';
+  const cls=['pg-el',hc,o.sel===z?'sel':'',o.stair&&STAIR_L.has(z)?'stl':'',o.stair&&STAIR_B.has(z)?'stb':'',(z===72||z===104)?'fl':'',bl?'blank':''].join(' ');
+  const inner=o.cellHTML?o.cellHTML(z):bl?'':tile==='full'?`<span class="z">${z}</span><b>${e.sym}</b><span class="nm">${e.name}</span><span class="ms">${e.mass||''}</span>`:`<span class="z">${z}</span><b>${e.sym}</b>`;
+  cells.push(`<${o.click===false?'div':'button type="button"'} class="${cls}" data-z="${z}" style="grid-row:${row};grid-column:${c+1};${col?`--fc:${col}`:''}" aria-label="${bl?'Empty: group '+(grpOf(z)||'f-block')+', period '+perOf(z):e.name+', atomic number '+z}">${inner}</${o.click===false?'div':'button'}>`)}
+ cells.push(`<span class="pg-fnote" style="grid-row:10;grid-column:1 / span 4">f-block</span>`);
+ return `<div class="pgwrap"><div class="pgrid ${tile==='full'?'full':''}" ${o.id?`id="${o.id}"`:''} role="group" aria-label="Periodic table (2025 NYS Reference Table layout)">${cells.join('')}</div></div>`}
+function tileBig(z,o={}){const e=PT[z];return `<div class="bigtile" style="${o.color?`--fc:${o.color}`:''}"><span class="z">${z}</span><b>${e.sym}</b><span class="nm">${e.name}</span><span class="ms">${e.mass||'&nbsp;'}</span></div>`}
+function bohrPT(z){const sh=shellsOf(z);if(!sh)return '<p class="small muted">Shell diagrams in this lesson are shown for main-group elements only.</p>';const R=[30,48,64,78,90,100,108],N=z<=20?Math.round(+PT[z].mass)-z:null;
+ let s=`<svg class="bohr" viewBox="0 0 240 240" role="img" aria-label="Simplified Bohr model of ${PT[z].name}: ${z} protons${N!=null?', '+N+' neutrons':''}, electrons ${sh.join('-')}">`;
+ sh.forEach((n,i)=>{const r=R[i]+(sh.length>4?0:6);s+=`<circle cx="120" cy="120" r="${r}" fill="none" stroke="var(--line)" stroke-width="1.3"/>`;for(let k=0;k<n;k++){const a=(-90+k*360/n+i*11)*Math.PI/180;s+=`<circle cx="${f1(120+r*Math.cos(a))}" cy="${f1(120+r*Math.sin(a))}" r="${sh.length>4?3:4.2}" fill="#6b7280" stroke="var(--particle-edge,#111)" stroke-width=".6"/>`}});
+ s+=`<circle cx="120" cy="120" r="21" fill="var(--panel2)" stroke="var(--muted)"/><text x="120" y="${N!=null?117:124}" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">${z} p⁺</text>${N!=null?`<text x="120" y="131" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">${N} n⁰</text>`:''}`;
+ return s+`</svg><p class="small muted" style="margin:0">Instructional model, not to scale. Red = protons, blue = neutrons${N!=null?' (most common isotope)':''}, grey = electrons.</p>`}
+function elInfo(z){const e=PT[z],g=grpOf(z),sh=shellsOf(z);return `<div class="elinfo">${tileBig(z,{color:FAMC[famOf(z)]})}<dl class="info"><div><dt>Atomic number</dt><dd>${z}</dd></div><div><dt>Element</dt><dd>${e.name} (${e.sym})</dd></div><div><dt>Average atomic mass</dt><dd>${e.mass?e.mass+' u':'not listed (no stable isotopes)'}</dd></div><div><dt>Group · Period</dt><dd>${g?'Group '+g:'f-block (no group number)'} · Period ${perOf(z)}</dd></div><div><dt>Classification</dt><dd>${clsOf(z)==='synthetic'?'synthetic; properties largely unknown':clsOf(z)}</dd></div><div><dt>Family</dt><dd>${FAMN[famOf(z)]}</dd></div>${sh?`<div><dt>Electron arrangement</dt><dd>${sh.join('-')}</dd></div><div><dt>Valence electrons</dt><dd>${valOf(z)}</dd></div>`:''}</dl></div>`}
+const fbB=f=>f?`<p class="fb ${f[0]?'ok':'no'}" aria-live="polite">${f[1]}</p>`:'';
+const numv=v=>{const s=String(v==null?'':v).replace(/[\s,]/g,'').replace('−','-');return s===''||isNaN(+s)?NaN:+s};
+/* tap-to-place + drag helper: items [data-card] and targets [data-drop] */
+function wireDnD(root,onDrop){let pick=null;const items=$$('[data-card]',root),tg=$$('[data-drop]',root);
+ items.forEach(it=>{it.setAttribute('draggable','true');it.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',it.dataset.card);e.dataTransfer.effectAllowed='move'});
+  it.addEventListener('click',e=>{e.stopPropagation();items.forEach(x=>x.classList.remove('picked'));if(pick===it.dataset.card){pick=null;return}pick=it.dataset.card;it.classList.add('picked');tg.forEach(t=>t.classList.add('armed'))})});
+ tg.forEach(t=>{t.addEventListener('dragover',e=>{e.preventDefault();t.classList.add('over')});t.addEventListener('dragleave',()=>t.classList.remove('over'));
+  t.addEventListener('drop',e=>{e.preventDefault();t.classList.remove('over');const c=e.dataTransfer.getData('text/plain');if(c)onDrop(c,t.dataset.drop)});
+  t.addEventListener('click',()=>{if(pick){const c=pick;pick=null;onDrop(c,t.dataset.drop)}})})}
+
+/* ---------- Module 1: organize the elements ---------- */
+const M1C=[['Li','Lithium','7','Soft, silvery metal; reacts with water and fizzes','🔩'],['Na','Sodium','23','Soft metal you can cut with a knife; reacts vigorously with water','🔩'],['K','Potassium','39','Very soft metal; reacts violently with water','🔩'],
+ ['Mg','Magnesium','24','Silvery metal; burns with a bright white flame; reacts slowly with hot water','✨'],['Ca','Calcium','40','Silvery metal; reacts with water (less than sodium); found in bones and limestone','✨'],
+ ['F','Fluorine','19','Pale yellow gas; the most reactive nonmetal','☁️'],['Cl','Chlorine','35.5','Yellow-green toxic gas; reacts with metals to form salts','☁️'],['Br','Bromine','80','Red-brown liquid; reacts with metals to form salts','💧'],
+ ['O','Oxygen','16','Colorless gas; supports burning; combines with most elements','🔥'],['S','Sulfur','32','Yellow, brittle solid nonmetal; burns with a blue flame','🟡'],
+ ['Ne','Neon','20','Colorless gas; does not react with anything; glows red-orange in signs','💡'],['Ar','Argon','40','Colorless gas; does not react; used inside light bulbs','💡']];
+const M1FAM=[['Li','Na','K'],['Mg','Ca'],['F','Cl','Br'],['O','S'],['Ne','Ar']],M1FN=['alkali metals (Group 1)','alkaline earth metals (Group 2)','halogens (Group 17)','oxygen family (Group 16)','noble gases (Group 18)'];
+const QM1={q3:{q:'3. Is there more than one possible way to arrange these elements?',o:[['Yes; you could sort by mass, state, reactivity or other properties, and each gives a different arrangement',1,'Scientists also tried several arrangements before agreeing on one.'],['No; there is only one correct way',0,'Several arrangements are possible; the question is which is most useful.'],['No; only alphabetical order works',0,'Alphabetical order ignores properties entirely.']]},
+ q4:{q:'4. How could scientists decide which arrangement is most useful?',o:[['Choose the one that puts similar elements together and can predict the properties of other elements',1,'A useful arrangement reveals patterns and makes successful predictions.'],['Choose the one with the most rows',0,'The number of rows does not make an arrangement useful.'],['Choose the arrangement made by the most famous scientist',0,'Science relies on evidence, not fame.']]}};
+const m1Placed=()=>M1C.every(c=>S.m1.bin[c[0]]!=null);
+const m1Done=()=>m1Placed()&&S.m1.chk&&String(S.m1.r1||'').trim().length>=8&&String(S.m1.r2||'').trim().length>=4&&mcOK(QM1.q3,S.m1.q,'q3')&&mcOK(QM1.q4,S.m1.q,'q4');
+function m1Card(c){const [sym,name,mass,desc,ic]=c;return `<div class="ecard" data-card="${sym}" tabindex="0" role="button" aria-label="${name}, mass ${mass}. ${desc}"><span class="ic" aria-hidden="true">${ic}</span><b>${sym}</b><span class="nm">${name}</span><span class="ms">mass ≈ ${mass}</span><span class="ds">${desc}</span></div>`}
+function m1Eval(){const groups={};M1C.forEach(c=>{const b=S.m1.bin[c[0]];(groups[b]=groups[b]||[]).push(c[0])});
+ return Object.entries(groups).filter(([b])=>b!=='tray').map(([b,els])=>{const f=M1FAM.findIndex(F=>els.every(x=>F.includes(x)));const full=f>=0&&M1FAM[f].every(x=>els.includes(x));return {b,els,f,full}})}
+function m1(){const st=S.m1,bins=[1,2,3,4,5];const tray=M1C.filter(c=>st.bin[c[0]]==null);const ev=st.chk?m1Eval():[];
+ const sorted=[...M1C].sort((a,b)=>parseFloat(a[2])-parseFloat(b[2]));
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 1 · 5 min</p><h2>The challenge: organize the elements</h2><p><b>Investigation question:</b> How can we organize elements so that elements with similar properties are grouped together?</p></div></div>
+ <div class="note">You are a chemist in the 1800s. You have 12 element cards and no periodic table. Sort them into groups that make sense to you, using mass, physical properties, or how they react.</div>
+ <div class="card"><h3>Element cards ${tray.length?`<span class="small muted">(${tray.length} left: drag a card into a group, or tap a card and then tap a group)</span>`:''}</h3>
+  <div class="tray" data-drop="tray">${tray.map(m1Card).join('')||'<p class="small muted">All cards are sorted. Tap a card in a group to move it again.</p>'}</div>
+  <div class="bins5">${bins.map(b=>{const els=M1C.filter(c=>st.bin[c[0]]==b),e=ev.find(x=>x.b==b);return `<div class="bin" data-drop="${b}"><input class="binname" data-bn="${b}" value="${esc(st.names[b]||'')}" placeholder="Group ${b} name…" aria-label="Name for group ${b}">${els.map(m1Card).join('')}${e?`<p class="small ${e.full?'okt':e.f>=0?'':'muted'}">${e.full?`✓ Chemists group these too: ${M1FN[e.f]}.`:e.f>=0?`These belong together; is anything similar missing?`:'Mixed group: do all of these really behave alike?'}</p>`:''}</div>`}).join('')}</div>
+  <div class="row"><button class="btn" id="m1chk" ${m1Placed()?'':'disabled'}>Compare with chemists’ groups</button><button class="btn ghost sm" id="m1mass" aria-pressed="${!!st.sortMass}">${st.sortMass?'Hide':'Show'} the cards in order of mass</button><button class="btn ghost sm" id="m1reset">↺ Reset cards</button></div>
+  ${st.sortMass?`<div class="massline" aria-label="Cards in order of atomic mass">${sorted.map(c=>`<span class="mchip" style="--fc:${FAMC[famOf(ZOF[c[0]])]}"><b>${c[0]}</b> ${c[2]}</span>`).join('<span aria-hidden="true">→</span>')}</div><p class="small">In order of mass, similar elements keep reappearing (Li … Na … K). Chemists noticed this repeating pattern too.</p>`:''}</div>
+ ${st.chk?`<div class="wide"><div class="card"><h3>Reflect</h3>
+  <label class="fld"><span>1. Which elements seem to share similar properties?</span>${starter('“___, ___ and ___ seem similar because they all ___.”')}<textarea id="m1r1" style="min-height:50px;font-family:var(--body)">${esc(st.r1||'')}</textarea></label>
+  <label class="fld"><span>2. What information did you use to organize them?</span><textarea id="m1r2" style="min-height:40px;font-family:var(--body)">${esc(st.r2||'')}</textarea></label></div>
+  <div class="card">${mcHTML('q3',QM1.q3,st.q)}${mcHTML('q4',QM1.q4,st.q)}</div></div>
+  <div class="note"><b>Discovery:</b> Scientists in the 1800s faced exactly this challenge. As more elements were discovered, they searched for an arrangement that grouped similar elements and revealed patterns. Next, you’ll follow their work, from Lavoisier to Moseley.</div>`:''}
+ ${nextBtnM('m1')}</section>`}
+function m1w(){const st=S.m1,rr=()=>show('m1',true);wireMC($('#views'),st.q,null,rr);
+ wireDnD($('#views'),(c,b)=>{st.bin[c]=b==='tray'?null:b;if(b==='tray')delete st.bin[c];st.chk=false;save();rr()});
+ $$('[data-bn]').forEach(i=>{i.onclick=e=>e.stopPropagation();i.oninput=()=>{st.names[i.dataset.bn]=i.value;save()}});
+ $$('.ecard').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}));
+ $('#m1chk').onclick=()=>{st.chk=true;save();rr()};$('#m1mass').onclick=()=>{st.sortMass=!st.sortMass;save();rr()};
+ $('#m1reset').onclick=()=>{st.bin={};st.chk=false;save();rr()};
+ const r1=$('#m1r1');if(r1){r1.oninput=()=>{st.r1=r1.value;save()};$('#m1r2').oninput=e=>{st.r2=e.target.value;save()};r1.onblur=()=>refresh();$('#m1r2').onblur=()=>rr()}wireNextM()}
+
+/* ---------- Module 2: historical development ---------- */
+const STOPS=[['lav','Antoine Lavoisier','1789'],['dob','Johann Döbereiner','1829'],['new','John Newlands','1864–1865'],['men','Dmitri Mendeleev','1869'],['mos','Henry Moseley','1913'],['sea','Glenn T. Seaborg','1940s']];
+const visStops=()=>STOPS.filter(s=>S.mode===45||!['lav','sea'].includes(s[0]));
+const LAVS=[['Oxygen',1],['Hydrogen',1],['Sulfur',1],['Mercury',1],['Zinc',1],['Lime (calcium oxide)',0],['Silica (silicon dioxide)',0],['Light',0],['Caloric (heat)',0]];
+const QM2={lav:{q:'Why was identifying and organizing substances important to the development of chemistry?',o:[['Chemists needed to know which substances were truly elements before they could find patterns among them',1,'Lavoisier’s list was a first step: you can’t organize elements until you know what they are.'],['It let chemists sell more chemicals',0,'The goal was scientific understanding.'],['It proved that light and heat are elements',0,'Today light and heat are not considered elements; his list contained some mistakes.']]},
+ dob:{q:'How did Döbereiner use similarities among elements to identify patterns?',o:[['He grouped three chemically similar elements and found that the middle element’s atomic mass was about the average of the other two',1,'That numerical relationship within similar elements was the first hint of a deeper pattern.'],['He arranged all the elements by atomic number',0,'Atomic number was not known until Moseley (1913).'],['He placed every element into a triad',0,'Most elements did not fit into triads; that was the limitation.']]},
+ new:{q:'What pattern did Newlands observe when elements were arranged by increasing atomic weight?',o:[['Similar properties seemed to repeat every eighth element, like the notes of a musical octave',1,'For example Li, Na and K line up in the same column when the rows hold seven elements.'],['Every element had a mass exactly 8 units larger than the one before',0,'The pattern was about repeating properties, not mass differences.'],['All elements in a row had the same properties',0,'Similar elements lined up in columns, not rows.']]},
+ men:{q:'Why did Mendeleev leave spaces in his table?',o:[['He predicted that elements not yet discovered would fill those positions',1,'He even predicted their properties, and when gallium, scandium and germanium were found, the predictions matched closely.'],['He ran out of room on the page',0,'The gaps were deliberate.'],['Those elements were too radioactive to list',0,'The gaps were for undiscovered elements such as eka-silicon.']]},
+ mos:{q:'Why is atomic number a more reliable basis for organizing elements than atomic mass?',o:[['Each element has a unique atomic number (its number of protons), while atomic mass does not always increase in the same order',1,'Ordering by atomic number puts Ar before K, Co before Ni and Te before I, with every element in the correct family.'],['Atomic numbers are always whole numbers, so they are easier to read',0,'True, but the reason is that atomic number defines the element’s identity.'],['Atomic mass is impossible to measure',0,'Atomic mass can be measured; it just doesn’t always increase in the same order as atomic number.']]}};
+const TRI=[{k:'a',els:[['Li','Lithium',7],['Na','Sodium',23],['K','Potassium',39]],avg:23},{k:'b',els:[['Cl','Chlorine',35.5],['Br','Bromine',80],['I','Iodine',127]],avg:81.25},{k:'c',els:[['Ca','Calcium',40],['Sr','Strontium',88],['Ba','Barium',137]],avg:88.5}];
+const visTri=()=>S.mode===45?TRI:TRI.slice(0,1);
+const NEWL=[['H',1],['Li',7],['Be',9],['B',11],['C',12],['N',14],['O',16],['F',19],['Na',23],['Mg',24],['Al',27],['Si',28],['P',31],['S',32],['Cl',35.5],['K',39],['Ca',40]];
+const MEND=[['I','II','III','IV','V','VI','VII','VIII'],[['Li',7],['Be',9.4],['B',11],['C',12],['N',14],['O',16],['F',19],null],[['Na',23],['Mg',24],['Al',27.3],['Si',28],['P',31],['S',32],['Cl',35.5],null],[['K',39],['Ca',40],['?',44,'Sc'],['Ti',48],['V',51],['Cr',52],['Mn',55],['Fe 56 · Co 59 · Ni 59']],[['Cu',63],['Zn',65],['?',68,'Ga'],['?',72,'Ge'],['As',75],['Se',78],['Br',80],null]];
+const MOSP=[['Ar','K'],['Co','Ni'],['Te','I']];
+function stopDone(k){const st=S.m2;switch(k){case 'lav':return !!st.lavChk&&LAVS.every((x,i)=>+st.lav[i]===x[1])&&mcOK(QM2.lav,st.q,'lav');case 'dob':return visTri().every(t=>st.tri[t.k]&&st.tri[t.k].ok)&&mcOK(QM2.dob,st.q,'dob');
+ case 'new':return !!st.nwOK&&mcOK(QM2.new,st.q,'new');case 'men':return ['g44','g68','g72'].every(g=>st.md[g])&&mcOK(QM2.men,st.q,'men');case 'mos':return MOSP.every((p,i)=>st.mo[i]==='num')&&mcOK(QM2.mos,st.q,'mos');case 'sea':return true}}
+const m2Done=()=>visStops().filter(s=>s[0]!=='sea').every(s=>stopDone(s[0]));
+let fbM2={};
+function lavHTML(){const st=S.m2;return `<p>Lavoisier published a list of 33 “simple substances” (substances that could not be broken down), which helped make chemical classification more systematic. Some items on his list are <b>not</b> elements today.</p>
+ <p><b>Sort his historical list:</b> is each one an element today?</p><div class="sortlist">${LAVS.map((x,i)=>{const v=st.lav[i],ok=st.lavChk&&v!=null?+v===x[1]:null;return `<div class="srow ${ok===true?'okq':ok===false?'noq':''}"><span>${x[0]}</span><div class="chips">${[['1','Element today'],['0','Not an element today']].map(([vv,l])=>`<button data-lav="${i}" data-v="${vv}" aria-pressed="${String(v)===vv}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+ <div class="row"><button class="btn sm" id="lavChk">Check my sort</button></div>${st.lavChk?`<p class="fb ${LAVS.every((x,i)=>+st.lav[i]===x[1])?'ok':'no'}">${LAVS.every((x,i)=>+st.lav[i]===x[1])?'✓ Correct. Lime and silica are compounds (oxides) that chemists in 1789 could not yet break down; light and heat (caloric) are forms of energy, not matter.':'Some are not right yet (marked in red). Hint: lime and silica turned out to be compounds containing oxygen; light and heat are energy.'}</p>`:''}
+ ${mcHTML('lav',QM2.lav,st.q)}`}
+function dobHTML(){const st=S.m2;return `<p>Döbereiner noticed groups of <b>three</b> chemically similar elements, called ${T('triad','triads')}. In some triads, the middle element’s atomic mass was close to the <b>average</b> of the other two.</p>
+ ${visTri().map(t=>{const a=st.tri[t.k]||{},[x,y,zz]=t.els;return `<div class="triad ${a.ok?'okcard':''}"><div class="tcards">${t.els.map(([s,n,m],i)=>`<div class="tcard ${i===1?'mid':''}"><b>${s}</b><span>${n}</span><span class="ms">${m}</span></div>`).join('')}</div>
+  <div class="row"><span class="mono">(${x[2]} + ${zz[2]}) ÷ 2 =</span><input class="calc" data-tri="${t.k}" data-key="tri-${t.k}" value="${esc(a.v||'')}" inputmode="decimal" style="width:90px" ${a.ok?'readonly':''} aria-label="Average of ${x[0]} and ${zz[0]}"><button class="btn sm" data-trichk="${t.k}" ${a.ok?'hidden':''}>Check</button></div>${fbB(a.fb)}</div>`}).join('')}
+ ${hint('dob','Add the masses of the first and third elements, then divide by 2. Compare the answer with the middle element’s mass.')}
+ <p class="note small"><b>Limitation:</b> only a few sets of elements fit into triads; most known elements could not be organized this way.</p>${mcHTML('dob',QM2.dob,st.q)}`}
+function newHTML(){const st=S.m2,L=st.nwLen||5,rows=[];for(let i=0;i<NEWL.length;i+=L)rows.push(NEWL.slice(i,i+L));const fam=s=>FAMC[famOf(ZOF[s])];
+ return `<p>Newlands arranged the known elements in order of increasing atomic weight. He noticed that similar properties seemed to come back every <b>eighth</b> element, like the eighth note of a musical scale. He called this the ${T('law of octaves','Law of Octaves')}.</p>
+ <div class="piano" aria-hidden="true">${['C','D','E','F','G','A','B','C'].map((n,i)=>`<span class="${i===0||i===7?'hl':''}">${n}</span>`).join('')}</div><p class="small muted">Do–re–mi…: the 8th note (C) sounds like the 1st. Li is element 1 of this count, and Na is the 8th.</p>
+ <p><b>Your task:</b> choose how many elements go in each row. Find the row length that lines up similar elements in the same columns. (Colors show today’s families.)</p>
+ <div class="row"><label class="fld" style="max-width:260px">Elements per row: <b>${L}</b><input type="range" id="nwLen" min="4" max="9" value="${L}"></label></div>
+ <div class="octgrid" style="grid-template-columns:repeat(${L},minmax(0,1fr))">${rows.map(r=>r.map(([s,m])=>`<div class="octc" style="--fc:${fam(s)}"><b>${s}</b><span>${m}</span></div>`).join('')).join('')}</div>
+ ${L===7?`<p class="fb ok">✓ With 7 per row, Li–Na–K, Be–Mg–Ca, B–Al, C–Si, N–P, O–S and F–Cl line up: similar properties repeat at every 8th element.</p>`:`<p class="small">Look down each column: do the colors (families) match?</p>`}
+ <p class="small muted">Historical atomic weights. The noble gases had not been discovered yet, so they are missing. Newlands’ arrangement was by atomic <b>weight</b>; it is not a modern atomic-number table.</p>
+ ${st.nwOK?`<p class="note small"><b>Limitation:</b> the pattern broke down for heavier elements. Newlands forced elements into rows, so iron ended up in the same column as oxygen and sulfur, which are very different. Many chemists of his time rejected the idea.</p>${mcHTML('new',QM2.new,st.q)}`:''}`}
+function menHTML(){const st=S.m2;return `<p>In 1869, Mendeleev published a table that arranged the known elements mainly by increasing <b>atomic weight</b> and by recurring <b>chemical properties</b>. He placed similar elements together, sometimes broke strict weight order when chemistry required it, and left <b>gaps</b> for elements he believed had not yet been discovered.</p>
+ <p><b>Investigate:</b> this simplified version of his 1871 table uses his atomic weights. Click each <b>?</b> to examine it.</p>
+ <div class="mendwrap"><table class="mend"><thead><tr><th scope="col">Series</th>${MEND[0].map(g=>`<th scope="col">${g}</th>`).join('')}</tr></thead><tbody>${MEND.slice(1).map((r,i)=>`<tr><th scope="row">${i+2}</th>${r.map(c=>!c?'<td></td>':c.length===1?`<td class="small">${c[0]}</td>`:c[0]==='?'?`<td><button class="mgap ${st.md['g'+c[1]]?'seen':''}" data-gap="${c[1]}" aria-label="Gap at atomic weight ${c[1]}">?<span>${c[1]}</span></button></td>`:`<td><b>${c[0]}</b><span>${c[1]}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="pinfo" aria-live="polite">${st.gap?`<p><b>Gap at about ${st.gap}.</b> ${({44:'In Group III (the boron and aluminum family), right after calcium. Mendeleev called it eka-boron. It was discovered in 1879 as scandium (Sc).',68:'In Group III, the same family as boron and aluminum, right after zinc. Mendeleev called it eka-aluminum. It was discovered in 1875 as gallium (Ga).',72:'In Group IV, the same family as carbon and silicon. Mendeleev called it eka-silicon. It was discovered in 1886 as germanium (Ge).'})[st.gap]}</p>`:'<p class="small muted">Click a ? gap.</p>'}</div>
+ <div class="note small"><b>⚠ Misconception:</b> Mendeleev did <b>not</b> arrange his table by atomic number; atomic number was not understood until 1913. He used atomic weights and chemical properties. For example, he placed tellurium (≈128) before iodine (≈127) so that iodine would sit with the other halogens.</div>
+ ${['g44','g68','g72'].every(g=>st.md[g])?mcHTML('men',QM2.men,st.q):'<p class="small muted">Examine all three gaps to answer the key question.</p>'}`}
+function mosHTML(){const st=S.m2,ord=st.mord||'mass',els=['Ar','K','Co','Ni','Te','I'].map(s=>ZOF[s]),sorted=[...els].sort((a,b)=>ord==='mass'?+PT[a].mass-+PT[b].mass:a-b);
+ const pts=[];for(let z=20;z<=30;z++)pts.push(z);const X=z=>30+(z-20)*24,Y=z=>150-(z-19)*11.5;
+ return `<p>Moseley measured the characteristic <b>X-ray frequencies</b> given off by different elements. He found a simple, regular relationship: the square root of the frequency increased step by step with a whole number, the ${T('atomic number')}. This showed that atomic number, the number of protons in the nucleus, not atomic mass, is the right way to order the elements.</p>
+ <div class="wide"><div><svg class="mosg" viewBox="0 0 320 175" role="img" aria-label="Moseley's relationship: square root of X-ray frequency rises in a straight line with atomic number from 20 (Ca) to 30 (Zn)"><line x1="30" y1="150" x2="300" y2="150" stroke="var(--ink)"/><line x1="30" y1="150" x2="30" y2="10" stroke="var(--ink)"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map(z=>X(z)+','+Y(z)).join(' ')}"/>${pts.map(z=>`<circle cx="${X(z)}" cy="${Y(z)}" r="4" fill="${z===27||z===28?'#ea580c':'var(--accent)'}"/><text x="${X(z)}" y="165" text-anchor="middle" font-size="9" fill="var(--ink)">${z}</text>`).join('')}<text x="165" y="175" text-anchor="middle" font-size="10" fill="var(--muted)">atomic number</text><text x="12" y="80" font-size="10" fill="var(--muted)" transform="rotate(-90 12 80)" text-anchor="middle">√(X-ray frequency)</text><text x="${X(27)-6}" y="${Y(27)-8}" font-size="9" fill="#ea580c" text-anchor="end">Co 27</text><text x="${X(28)+6}" y="${Y(28)+12}" font-size="9" fill="#ea580c">Ni 28</text></svg><p class="small muted">Shape of Moseley’s 1913 result (schematic).</p></div>
+ <div class="stack"><p><b>Compare:</b> order these tiles by</p><div class="chips"><button data-mord="mass" aria-pressed="${ord==='mass'}">Atomic mass</button><button data-mord="num" aria-pressed="${ord==='num'}">Atomic number</button></div>
+  <div class="mosrow">${sorted.map(z=>`<div class="mtile" style="--fc:${FAMC[famOf(z)]}"><span class="z">${z}</span><b>${PT[z].sym}</b><span class="ms">${PT[z].mass}</span><small>${FAMN[famOf(z)].split(' (')[0]}</small></div>`).join('')}</div>
+  <p class="small">${ord==='mass'?'By mass: K (39.10) comes before Ar (39.95), which would put potassium, a reactive metal, among the unreactive noble gases. Ni comes before Co, and I before Te.':'By atomic number: Ar 18 → K 19, Co 27 → Ni 28, Te 52 → I 53. Every element lands in its correct family.'}</p></div></div>
+ <div class="sortlist">${MOSP.map((p,i)=>`<div class="srow ${st.mo[i]?st.mo[i]==='num'?'okq':'noq':''}"><span>Which order keeps <b>${p[0]}</b> and <b>${p[1]}</b> in their correct families?</span><div class="chips">${[['mass','Atomic mass'],['num','Atomic number']].map(([v,l])=>`<button data-mo="${i}" data-v="${v}" aria-pressed="${st.mo[i]===v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+ ${MOSP.every((p,i)=>st.mo[i])&&!MOSP.every((p,i)=>st.mo[i]==='num')?'<p class="fb no">Check the pairs marked in red: switch the tile order and see where each element lands.</p>':''}
+ ${mcHTML('mos',QM2.mos,st.q)}`}
+function seaHTML(){return `<p><b>Optional:</b> in the 1940s, Glenn T. Seaborg helped discover several elements heavier than uranium (including plutonium). He proposed that actinium through lawrencium form a separate series, the <b>actinoids</b>. That is why the actinoid row (and the lanthanoid row) is displayed below the main table: it keeps the table compact, but these elements still belong to Periods 6 and 7.</p>
+ ${ptGrid({hl:z=>(famOf(z)==='actinoid'?'hl':famOf(z)==='lanthanoid'?'hl2':'dim'),click:false})}<p class="small muted">Highlighted: actinoids (Period 7) and lanthanoids (Period 6). On the 2025 table, La and Ac sit in Group 3 and the f-block rows hold Ce–Lu and Th–Lr.</p>`}
+function m2(){const st=S.m2,vs=visStops(),k=vs.find(s=>s[0]===st.stop)?st.stop:vs[0][0],cur=STOPS.find(s=>s[0]===k);
+ const body={lav:lavHTML,dob:dobHTML,new:newHTML,men:menHTML,mos:mosHTML,sea:seaHTML}[k]();
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 2 · 12 min</p><h2>History of the periodic table</h2><p>The periodic table was not invented by one person. Click each scientist on the timeline and complete each investigation.</p></div></div>
+ <div class="timeline" role="tablist" aria-label="Timeline">${vs.map(s=>`<button role="tab" data-stop="${s[0]}" aria-selected="${s[0]===k}" class="${stopDone(s[0])&&s[0]!=='sea'?'done':''}"><span class="yr">${s[2]}</span><b>${s[1]}</b>${s[0]==='sea'?'<small>optional</small>':stopDone(s[0])?'<small>✓</small>':''}</button>`).join('')}</div>
+ <div class="card"><h3>${cur[1]} <span class="muted">(${cur[2]})</span></h3>${body}
+  ${(()=>{const i=vs.findIndex(s=>s[0]===k),nx=vs[i+1];return nx&&stopDone(k)?`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-stop="${nx[0]}">Next: ${nx[1]} ▶</button></div>`:''})()}</div>
+ <div class="note small"><b>⚠ Misconception:</b> no single scientist created the modern periodic table. It grew from the work of many scientists over more than a century.</div>
+ ${nextBtnM('m2')}</section>`}
+function m2w(){const st=S.m2,rr=()=>show('m2',true);wireMC($('#views'),st.q,null,rr);
+ $$('[data-stop]').forEach(b=>b.onclick=()=>{st.stop=b.dataset.stop;save();rr()});
+ $$('[data-lav]').forEach(b=>b.onclick=()=>{st.lav[b.dataset.lav]=b.dataset.v;st.lavChk=false;save();rr()});const lc=$('#lavChk');if(lc)lc.onclick=()=>{st.lavChk=true;save();rr()};
+ $$('[data-tri]').forEach(i=>i.oninput=()=>{(st.tri[i.dataset.tri]=st.tri[i.dataset.tri]||{}).v=i.value;save()});
+ $$('[data-trichk]').forEach(b=>b.onclick=()=>{const t=TRI.find(x=>x.k===b.dataset.trichk),a=st.tri[t.k]=st.tri[t.k]||{},v=numv(a.v),mid=t.els[1];
+  if(Math.abs(v-t.avg)<=0.6){a.ok=true;a.fb=[true,`✓ (${t.els[0][2]} + ${t.els[2][2]}) ÷ 2 = ${t.avg}. ${mid[1]}’s mass is ${mid[2]}: ${Math.abs(t.avg-mid[2])<0.01?'exactly':'very close to'} the average.`]}
+  else a.fb=[false,isNaN(v)?'Enter a number.':Math.abs(v-(t.els[0][2]+t.els[2][2]))<0.6?'That is the sum. Now divide by 2.':'Add the first and third masses, then divide by 2.'];save();rr()});
+ const nl=$('#nwLen');if(nl)nl.oninput=()=>{st.nwLen=+nl.value;if(st.nwLen===7)st.nwOK=true;save();rr();const n2=$('#nwLen');if(n2)n2.focus()};
+ $$('[data-gap]').forEach(b=>b.onclick=()=>{st.gap=+b.dataset.gap;st.md['g'+b.dataset.gap]=1;save();rr()});
+ $$('[data-mord]').forEach(b=>b.onclick=()=>{st.mord=b.dataset.mord;save();rr()});$$('[data-mo]').forEach(b=>b.onclick=()=>{st.mo[b.dataset.mo]=b.dataset.v;save();rr()});
+ wireNextM()}
+
+/* ---------- Module 3: Mendeleev's missing elements ---------- */
+const NB=[['Si','Silicon','28','2.3 g/cm³','gray, shiny, brittle; not a true metal','SiO₂','SiCl₄ (a liquid)'],['Sn','Tin','118','7.3 g/cm³','silvery metal','SnO₂','SnCl₄ (a liquid)'],['Zn','Zinc','65','7.1 g/cm³','bluish-white metal','ZnO','ZnCl₂'],['As','Arsenic','75','5.7 g/cm³','gray, brittle, metal-like','As₂O₃, As₂O₅','AsCl₃']];
+const EKP=[{k:'m',t:'num',q:'Approximate atomic weight',lo:68,hi:76,why:'Its neighbors are Zn (65) and As (75) in the same row, and Si (28) and Sn (118) in the same column. A value in the low 70s fits; Mendeleev predicted 72.'},
+ {k:'d',t:'num',q:'Density (g/cm³)',lo:3.5,hi:6.5,why:'Between silicon (2.3) and tin (7.3) in its column; Mendeleev predicted 5.5 g/cm³.',u:'g/cm³'},
+ {k:'x',t:'sel',q:'Metallic character',o:['a nonmetal gas','a dark gray, metal-like solid (between Si and Sn)','a soft, very reactive metal like sodium'],a:1,why:'It sits between silicon (brittle, gray, not a true metal) and tin (a metal), so it should be in between: a gray, metal-like solid.'},
+ {k:'o',t:'sel',q:'Formula of its oxide (X = eka-silicon)',o:['XO','XO₂','X₂O₃','XO₃'],a:1,why:'Its column partners form SiO₂ and SnO₂, so eka-silicon should form XO₂.'},
+ {k:'c',t:'sel',q:'Formula of its chloride',o:['XCl₂','XCl₃','XCl₄'],a:2,why:'Si and Sn form SiCl₄ and SnCl₄, so it should form XCl₄.'}];
+function ekOK(p,v){if(v==null||v==='')return false;return p.t==='num'?numv(v)>=p.lo&&numv(v)<=p.hi:+v===p.a}
+const GAQ=[{k:'pos',q:'Click the gap in the table where eka-aluminum belongs (in the boron/aluminum family).'},{k:'o',t:'sel',q:'Aluminum forms Al₂O₃. Predict the oxide formula of eka-aluminum (X).',o:['XO','X₂O₃','XO₂'],a:1},{k:'m',t:'sel',q:'Predict its approximate atomic weight.',o:['about 40','about 68','about 100'],a:1}];
+const m3Ek=()=>EKP.every(p=>ekOK(p,S.m3.p[p.k]));
+const m3Ga=()=>S.m3.ga.pos===68&&GAQ.slice(1).every(q=>+S.m3.ga[q.k]===q.a);
+function finFb(t){t=String(t||'').toLowerCase();const m=[];if(!/predict/.test(t))m.push('say what Mendeleev was able to predict');if(!/(discover|found|confirm|match|correct|true|accurate|measured)/.test(t))m.push('say what happened when the elements were discovered');return m.length?[false,'Add more: '+m.join('; ')+'.']:[true,'✓ Strong explanation. A good model makes predictions that can be tested, and his passed the test.']}
+const m3Done=()=>S.m3.rev&&(S.mode===30||S.m3.gaRev)&&!!S.m3.finOK;
+let fbM3={};
+function miniMend(o={}){const R=[['','III','IV','V'],['3',['Al',27.3],['Si',28],['P',31]],['4',['?',68,'eka-Al'],['?',72,'eka-Si'],['As',75]],['5',['In',113],['Sn',118],['Sb',122]]];
+ return `<table class="mend mini"><thead><tr>${R[0].map(h=>`<th scope="col">${h?'Group '+h:''}</th>`).join('')}</tr></thead><tbody>${R.slice(1).map(r=>`<tr><th scope="row"></th>${r.slice(1).map(c=>c[0]==='?'?`<td><button class="mgap ${o.target===c[1]?'target':''} ${o.pick===c[1]?'seen':''}" data-mgap="${c[1]}" ${o.click?'':'tabindex="-1"'} aria-label="Gap at about ${c[1]}">${o.reveal&&o.reveal[c[1]]?`<b>${o.reveal[c[1]]}</b>`:'?'}<span>${c[1]}</span></button></td>`:`<td><b>${c[0]}</b><span>${c[1]}</span></td>`).join('')}</tr>`).join('')}</tbody></table><p class="small muted">Simplified section of Mendeleev’s table (his atomic weights; Zn 65 sits just left of the eka-aluminum gap).</p>`}
+function m3(){const st=S.m3,ok=m3Ek(),f=fbM3,ff=st.finChk?finFb(st.fin):null;
+ const ctrl=p=>{const v=st.p[p.k],chk=st.chk,good=chk&&ekOK(p,v);return `<div class="pq ${chk?(good?'okq':'noq'):''}"><b>${p.q}</b>${p.t==='num'?`<div class="row"><input class="calc" data-ek="${p.k}" data-key="ek-${p.k}" value="${esc(v||'')}" inputmode="decimal" style="width:100px" aria-label="${p.q}" ${st.rev?'readonly':''}>${p.u?`<span>${p.u}</span>`:''}</div>`:`<select data-ek="${p.k}" data-key="ek-${p.k}" aria-label="${p.q}" ${st.rev?'disabled':''}><option value="">choose…</option>${p.o.map((o,i)=>`<option value="${i}" ${String(v)===String(i)?'selected':''}>${o}</option>`).join('')}</select>`}${chk&&!good?`<p class="fb no small">${S.level<=2||st.tries>1?p.why:'Look at the neighbors above, below and beside the gap.'}</p>`:''}${st.rev&&good?`<p class="small okt">${p.why}</p>`:''}</div>`};
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 3 · 7 min</p><h2>Become Mendeleev: predict the missing element!</h2><p>Mendeleev’s boldest move was to predict the properties of elements nobody had found yet. Use the neighbors of the gap to make your own predictions.</p></div></div>
+ <div class="wide"><div class="card"><h3>The gap: eka-silicon (“one beyond silicon”)</h3>${miniMend({target:72,reveal:st.rev?{72:'Ge'}:null})}
+  <div class="mendwrap"><table class="tbl4 nbt"><thead><tr><th scope="col">Neighbor</th><th scope="col">At. wt.</th><th scope="col">Density</th><th scope="col">Appearance</th><th scope="col">Oxide</th><th scope="col">Chloride</th></tr></thead><tbody>${NB.map(n=>`<tr><td><b>${n[0]}</b> ${n[1]}</td><td>${n[2]}</td><td>${n[3]}</td><td>${n[4]}</td><td>${n[5]}</td><td>${n[6]}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Simplified historical data; Si and Sn are above and below the gap, Zn and As are in the same row.</p></div>
+ <div class="card"><h3>Your predictions</h3>${EKP.map(ctrl).join('')}${hint('m3a','For each property, look for a value or formula in between the elements above and below the gap. Column partners usually form compounds with the same formula pattern.')}
+  ${st.rev?'':`<div class="row"><button class="btn" id="ekChk">Check my predictions</button>${ok&&st.chk?'<button class="btn" id="ekRev">Reveal the element</button>':''}</div>`}${st.chk&&!ok?'<p class="small">Revise the predictions marked in red, then check again.</p>':''}</div></div>
+ ${st.rev?`<div class="card reveal"><h3>Revealed: germanium (Ge)</h3><p>Mendeleev predicted eka-silicon in <b>1871</b>. In <b>1886</b>, the German chemist <b>Clemens Winkler</b> discovered the element and named it germanium. Compare:</p>
+  <div class="mendwrap"><table class="tbl4"><thead><tr><th scope="col">Property</th><th scope="col">Mendeleev’s prediction (1871)</th><th scope="col">Germanium, measured</th><th scope="col">Your prediction</th></tr></thead><tbody>
+  <tr><td>Atomic weight</td><td>72</td><td>72.63 (2025 Reference Table)</td><td>${esc(st.p.m)}</td></tr><tr><td>Density</td><td>5.5 g/cm³</td><td>5.32 g/cm³</td><td>${esc(st.p.d)} g/cm³</td></tr><tr><td>Appearance</td><td>dark gray metal</td><td>grayish-white, metal-like (a metalloid)</td><td>${EKP[2].o[st.p.x]||''}</td></tr><tr><td>Oxide</td><td>EsO₂</td><td>GeO₂</td><td>${EKP[3].o[st.p.o]||''}</td></tr><tr><td>Chloride</td><td>EsCl₄, a liquid</td><td>GeCl₄, a liquid</td><td>${EKP[4].o[st.p.c]||''}</td></tr></tbody></table></div>
+  <p class="small muted">Predictions were approximate estimates; measured values come from modern data. “Es” was Mendeleev’s symbol for eka-silicon.</p></div>`:''}
+ ${st.rev&&S.mode===45?`<div class="card"><h3>Mystery challenge: eka-aluminum</h3>${miniMend({click:true,pick:st.ga.pos,reveal:st.gaRev?{68:'Ga',72:'Ge'}:{72:'Ge'}})}
+  ${GAQ.map(q=>q.k==='pos'?`<p><b>1.</b> ${q.q} ${st.ga.pos?(st.ga.pos===68?'<span class="okt">✓ the gap at about 68, in the aluminum family</span>':'<span class="not">That gap is eka-silicon, now germanium. Try the Group III gap.</span>'):''}</p>`:`<div class="pq"><b>${GAQ.indexOf(q)+1}. ${q.q}</b><select data-ga="${q.k}" data-key="ga-${q.k}" ${st.gaRev?'disabled':''}><option value="">choose…</option>${q.o.map((o,i)=>`<option value="${i}" ${String(st.ga[q.k])===String(i)?'selected':''}>${o}</option>`).join('')}</select>${st.gaChk&&+st.ga[q.k]!==q.a?'<p class="fb no small">Use aluminum (above) and the row neighbors (Zn 65, eka-Si 72) as your guide.</p>':''}</div>`).join('')}
+  ${st.gaRev?`<div class="note"><b>Revealed: gallium (Ga)</b>, discovered in 1875 by Paul-Émile Lecoq de Boisbaudran. Mendeleev predicted an atomic weight of about 68 (measured: 69.72), a density of 5.9 g/cm³ (measured: about 5.9), and an oxide Ea₂O₃ (gallium forms Ga₂O₃). Gallium melts at about 30 °C, so it melts in your hand!</div>`:`<div class="row"><button class="btn sm" id="gaChk">Check</button></div>`}</div>`:''}
+ ${st.rev?`<div class="card"><h3>Final question</h3><label class="fld"><span>Why were Mendeleev’s successful predictions important evidence supporting his periodic table?</span>${starter('“Mendeleev’s table allowed him to predict ___. When ___ was discovered, its properties ___. This showed that ___.”')}<textarea id="m3fin" style="min-height:70px;font-family:var(--body)" ${st.finOK?'readonly':''}>${esc(st.fin||'')}</textarea></label>${st.finOK?'':'<button class="btn sm" id="m3finC" style="justify-self:start">Check my explanation</button>'}${ff?fbB(ff):''}</div>`:''}
+ ${nextBtnM('m3')}</section>`}
+function m3w(){const st=S.m3,rr=()=>show('m3',true);
+ $$('[data-ek]').forEach(e=>{const h=()=>{st.p[e.dataset.ek]=e.value;save()};e.oninput=h;e.onchange=h});
+ const c=$('#ekChk');if(c)c.onclick=()=>{st.chk=true;st.tries=(st.tries||0)+1;save();rr()};const r=$('#ekRev');if(r)r.onclick=()=>{st.rev=true;save();rr()};
+ $$('[data-mgap]').forEach(b=>b.onclick=()=>{if(st.gaRev||!st.rev||S.mode!==45)return;st.ga.pos=+b.dataset.mgap;save();rr()});
+ $$('[data-ga]').forEach(e=>e.onchange=()=>{st.ga[e.dataset.ga]=e.value;save()});
+ const g=$('#gaChk');if(g)g.onclick=()=>{st.gaChk=true;if(m3Ga())st.gaRev=true;save();rr()};
+ const f=$('#m3fin');if(f){f.oninput=()=>{st.fin=f.value;st.finChk=false;save()};const fc=$('#m3finC');if(fc)fc.onclick=()=>{st.finChk=true;st.finOK=finFb(st.fin)[0];save();rr()}}wireNextM()}
+
+/* ---------- Module 4: the modern periodic table ---------- */
+const LOCT=()=>S.mode===45?[6,8,11,17,20]:[6,11,17];
+const ANAT=[['z','50'],['sym','Sn'],['name','Tin'],['mass','118.71']],ANL=['Atomic number','Element symbol','Element name','Average atomic mass'];
+const QAN={q:'What is the difference between atomic number and average atomic mass?',o:[['Atomic number counts the protons in every atom of the element; average atomic mass is the weighted average mass of its naturally occurring isotopes',1,'That is why 118.71 is a decimal: it averages several tin isotopes. It is not the mass number of any single atom.'],['They are the same number written two ways',0,'Tin: atomic number 50, average atomic mass 118.71.'],['Average atomic mass is the mass number of one tin atom',0,'Mass numbers are whole numbers (protons + neutrons of one atom). 118.71 is an average over isotopes.'],['Atomic number is the number of neutrons',0,'Atomic number is the number of protons.']]};
+const ORD0=['O','Ne','C','F','N'],CLS4=[['Mg','metal'],['Cl','nonmetal'],['Si','metalloid'],['Cu','metal'],['N','nonmetal'],['As','metalloid']];
+const m4Loc=()=>S.m4.loc>=LOCT().length,m4Lbl=()=>ANAT.every(([k],i)=>S.m4.lbl[k]===ANL[i])&&mcOK(QAN,S.m4.q,'an'),m4Ord=()=>S.mode===30||(S.m4.ord||ORD0).join()==='C,N,O,F,Ne',m4Cls=()=>CLS4.every(([s,c])=>S.m4.cls[s]===c);
+const m4Done=()=>m4Loc()&&m4Lbl()&&m4Ord()&&m4Cls();
+let fbM4={};
+function m4(){const st=S.m4,L=LOCT(),tgt=L[st.loc],reg=st.reg||'',ord=st.ord||ORD0;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 4 · 8 min</p><h2>Organization of the modern periodic table</h2><p>This is the periodic table from the <b>2025 NYS Reference Tables for Physical Science: Chemistry</b>.</p></div></div>
+ <div class="formula"><b>The Modern Periodic Law</b><span>The physical and chemical properties of the elements show recurring patterns when the elements are arranged in order of increasing <b>atomic number</b>.</span></div>
+ <div class="note small"><b>⚠ Misconception:</b> the modern table is <b>not</b> arranged by increasing atomic mass. Look at Ar (39.95) and K (39.10), or Te (127.60) and I (126.90): atomic number always increases, atomic mass does not.</div>
+ <div class="card"><h3>A · Explore the table and find elements by atomic number</h3>
+  <p class="locq" aria-live="polite">${m4Loc()?'✓ You located every element. Keep clicking to explore.':`<b>Task ${st.loc+1} of ${L.length}:</b> click the element with atomic number <b class="big">${tgt}</b>.`} ${fbM4.loc?`<span class="${fbM4.loc[0]?'okt':'not'}">${fbM4.loc[1]}</span>`:''}</p>
+  ${ptGrid({sel:st.sel,stair:true,id:'pt4',hl:z=>st.found&&st.found.includes(z)?'found':''})}
+  <div class="pinfo">${st.sel?elInfo(st.sel)+(shellsOf(st.sel)&&st.sel<=20?`<div class="bohrbox">${bohrPT(st.sel)}</div>`:''):'<p class="small muted">Click any element to see its information, as in the example: Na, atomic number 11, Group 1, Period 3, alkali metal, 2-8-1.</p>'}</div></div>
+ <div class="wide"><div class="card"><h3>B · Anatomy of an element tile</h3><p>Label each part of the tile (from the 2025 Reference Table key):</p>
+  <div class="anat">${tileBig(50)}<div class="stack">${ANAT.map(([k,v],i)=>{const a=st.lbl[k],ok=st.lchk&&a===ANL[i];return `<label class="anrow ${st.lchk?(ok?'okq':'noq'):''}"><span class="mono">${v}</span><select data-an="${k}" data-key="an-${k}"><option value="">label…</option>${ANL.map(l=>`<option ${a===l?'selected':''}>${l}</option>`).join('')}</select></label>`}).join('')}<button class="btn sm" id="anChk" style="justify-self:start">Check labels</button></div></div>
+  ${st.lchk&&ANAT.every(([k],i)=>st.lbl[k]===ANL[i])?mcHTML('an',QAN,st.q):''}</div>
+ ${S.mode===45?`<div class="card"><h3>C · Atomic-number order</h3><p>Put these tiles in order of increasing atomic number (left to right). Tap one tile, then tap another to swap them.</p>
+  <div class="ordrow">${ord.map((s,i)=>`<button class="mtile ${st.oPick===i?'picked':''}" data-ord="${i}" aria-label="${PT[ZOF[s]].name}, position ${i+1}"><b>${s}</b><span>${PT[ZOF[s]].name}</span><span class="z">${st.oChk?ZOF[s]:'?'}</span></button>`).join('')}</div>
+  <div class="row"><button class="btn sm" id="ordChk">Check order</button></div>${st.oChk?(m4Ord()?'<p class="fb ok">✓ C (6) → N (7) → O (8) → F (9) → Ne (10).</p>':'<p class="fb no">Not yet. Use the table above: find each element’s atomic number.</p>'):''}</div>`:''}</div>
+ <div class="card"><h3>D · Regions: metals, nonmetals and metalloids</h3><div class="chips">${[['','All'],['metal','Metals'],['nonmetal','Nonmetals'],['metalloid','Metalloids']].map(([v,l])=>`<button data-reg="${v}" aria-pressed="${reg===v}">${l}</button>`).join('')}</div>
+  ${ptGrid({click:false,stair:true,hl:z=>reg?(clsOf(z)===reg?'hl':'dim'):'',color:z=>CLSC[clsOf(z)]})}
+  <p class="small"><b>Metals</b> (blue) are on the left and in the center. <b>Nonmetals</b> (green) are on the upper right, plus hydrogen. The heavy <b>staircase line</b> (from the 2025 table) separates them. <b>Metalloids</b> (teal: B, Si, Ge, As, Sb, Te) border the line and have properties of both; metalloid lists differ slightly between references. Grey = synthetic elements whose properties are largely unknown.</p>
+  <p><b>Classify:</b></p><div class="sortlist">${CLS4.map(([s,c])=>{const a=st.cls[s],ok=st.cChk&&a?a===c:null;return `<div class="srow ${ok===true?'okq':ok===false?'noq':''}"><span><b>${s}</b> ${PT[ZOF[s]].name}</span><div class="chips">${['metal','nonmetal','metalloid'].map(v=>`<button data-cls="${s}" data-v="${v}" aria-pressed="${a===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="row"><button class="btn sm" id="clsChk">Check</button></div>${st.cChk?(m4Cls()?'<p class="fb ok">✓ All correct.</p>':'<p class="fb no">Fix the ones marked in red. Use the staircase line.</p>'):''}</div>
+ ${nextBtnM('m4')}</section>`}
+function m4w(){const st=S.m4,rr=()=>show('m4',true);wireMC($('#views'),st.q,null,rr);
+ $$('#pt4 [data-z]').forEach(b=>b.onclick=()=>{const z=+b.dataset.z,L=LOCT();st.sel=z;if(!m4Loc()){if(z===L[st.loc]){fbM4.loc=[true,`✓ ${PT[z].name}.`];(st.found=st.found||[]).push(z);st.loc++}else fbM4.loc=[false,`That is ${PT[z].name}, atomic number ${z}. ${z<L[st.loc]?'Go further along (higher numbers).':'Go back (lower numbers).'}`]}save();rr()});
+ $$('[data-an]').forEach(e=>e.onchange=()=>{st.lbl[e.dataset.an]=e.value;st.lchk=false;save()});$('#anChk').onclick=()=>{st.lchk=true;save();rr()};
+ $$('[data-ord]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ord,o=st.ord=st.ord||[...ORD0];if(st.oPick==null){st.oPick=i}else{[o[st.oPick],o[i]]=[o[i],o[st.oPick]];st.oPick=null;st.oChk=false}save();rr()});
+ const oc=$('#ordChk');if(oc)oc.onclick=()=>{st.oChk=true;save();rr()};
+ $$('[data-reg]').forEach(b=>b.onclick=()=>{st.reg=b.dataset.reg;save();rr()});
+ $$('[data-cls]').forEach(b=>b.onclick=()=>{st.cls[b.dataset.cls]=b.dataset.v;st.cChk=false;save();rr()});$('#clsChk').onclick=()=>{st.cChk=true;save();rr()};wireNextM()}
+
+/* ---------- Module 5: groups, periods and families ---------- */
+const GINFO={1:['Alkali metals','Highly reactive, soft metals (they react with water). 1 valence electron; usually form +1 ions.','⚠ Hydrogen sits at the top of Group 1 but is a nonmetal, not an alkali metal.'],
+ 2:['Alkaline earth metals','Reactive metals (less reactive than Group 1). 2 valence electrons; usually form +2 ions.',''],
+ T:['Transition metals (Groups 3–12)','Metals; most are hard, shiny and good conductors of electricity. Many form ions with more than one charge (Fe²⁺ and Fe³⁺, Cu⁺ and Cu²⁺).','Simple group-charge patterns do not predict transition-metal charges. On the 2025 table, La and Ac are shown in Group 3.'],
+ 13:['Boron group','B is a metalloid; Al, Ga, In and Tl are metals. 3 valence electrons.',''],
+ 14:['Carbon group','C is a nonmetal; Si and Ge are metalloids; Sn and Pb are metals. 4 valence electrons.','A single group can change from nonmetal to metal going down.'],
+ 15:['Nitrogen group','N and P are nonmetals; As and Sb are metalloids; Bi is a metal. 5 valence electrons.',''],
+ 16:['Oxygen group','O, S and Se are nonmetals; Te is a metalloid; Po is a metal. 6 valence electrons; often form −2 ions.',''],
+ 17:['Halogens','Reactive nonmetals. 7 valence electrons; usually form −1 ions. F and Cl are gases, Br is a liquid, I is a solid at room temperature.',''],
+ 18:['Noble gases','Very low reactivity; full outer shell. Helium has 2 electrons in its only shell; the others have 8 valence electrons.','⚠ Not all have 8 valence electrons (helium has 2). Some, like xenon, can form compounds under special conditions, so they are not completely unreactive.']};
+const gKey=g=>g>=3&&g<=12?'T':g;
+const GPS=[['Vertical columns','g'],['Horizontal rows','p'],['There are 18 of them','g'],['There are 7 of them','p'],['Elements in one often have similar chemical properties','g'],['Its number matches the highest occupied energy level (main-group elements)','p']];
+const IDL=()=>S.mode===45?['Li','Mg','C','O','Cl','Ne','Ca','K']:['Li','C','Cl','K'];
+const PAIRS=[['Li','Na','g'],['Na','Mg','p'],['F','Cl','g'],['O','Ne','p'],['Ca','Mg','g']];
+const QPAIR={q:'Which pair is more likely to have similar chemical properties?',o:[['Li and Na (same group): they have the same number of valence electrons (1)',1,'Elements in the same main group have similar valence-electron arrangements, so they behave alike chemically.'],['Na and Mg (same period): they are next to each other',0,'Neighbors in a period have different numbers of valence electrons (1 vs. 2), so they behave differently.'],['O and Ne (same period): both are gases',0,'Being gases is a physical similarity; chemically, O is reactive and Ne is not.']]};
+const m5Ex=()=>['1','2','T','17','18'].every(k=>S.m5.gSeen[k]),m5Pe=()=>Object.keys(S.m5.pSeen).length>=2,m5Sh=()=>numv(S.m5.sh.k)===4&&numv(S.m5.sh.na)===3;
+const m5Sort=()=>GPS.every((x,i)=>S.m5.gp[i]===x[1]),m5Id=()=>S.m5.id>=IDL().length,m5Pairs=()=>S.mode===30||(PAIRS.every((p,i)=>S.m5.pr[i]===p[2])&&mcOK(QPAIR,S.m5.q,'pr'));
+const m5Done=()=>m5Ex()&&m5Pe()&&m5Sh()&&m5Sort()&&m5Id()&&m5Pairs();
+let fbM5={};
+function m5(){const st=S.m5,g=st.g,p=st.p,gi=g?GINFO[gKey(g)]:null,L=IDL(),cur=L[st.id],cz=cur?ZOF[cur]:null;
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 5 · 8 min</p><h2>Groups, periods and element families</h2><p><b>Groups</b> are the vertical columns (18 groups). <b>Periods</b> are the horizontal rows (7 periods).</p></div></div>
+ <div class="card"><h3>A · Group explorer <span class="small muted">click a group number above a column</span></h3>
+  <p class="small">Explore: ${[['1','Group 1'],['2','Group 2'],['T','a Group 3–12'],['17','Group 17'],['18','Group 18']].map(([k,l])=>`<span class="badge ${st.gSeen[k]?'ok':''}">${st.gSeen[k]?'✓ ':''}${l}</span>`).join(' ')}</p>
+  ${ptGrid({heads:true,gsel:g,psel:p,id:'pt5',hl:z=>(g&&grpOf(z)===g)||(p&&perOf(z)===p&&posOf(z)[0]<=7)?'hl':(g||p)?'dim':'',color:z=>FAMC[famOf(z)]})}
+  <div class="pinfo" aria-live="polite">${gi?`<p><b>Group ${g}: ${gi[0]}</b> · elements: ${PT.slice(1).filter(e=>grpOf(e.z)===g).map(e=>e.sym).join(', ')}</p><p>${gi[1]}</p>${gi[2]?`<p class="small">${gi[2]}</p>`:''}`:p?'':'<p class="small muted">Click a group number (1–18) to highlight a column, or a period number (1–7) at the left to highlight a row.</p>'}
+  ${p?`<p><b>Period ${p}</b> · ${PT.slice(1).filter(e=>perOf(e.z)===p&&posOf(e.z)[0]<=7).map(e=>e.sym).join(', ')}${p>=6?` (plus the ${p===6?'lanthanoids Ce–Lu':'actinoids Th–Lr'} in the separate row)`:''}</p><p>Main-group elements in Period ${p} have electrons in ${p} principal energy level${p>1?'s':''}: the highest occupied level is ${p}.</p>`:''}</div>
+  <div class="note small"><b>⚠ Misconceptions:</b> groups are columns, not rows; periods are rows, not columns. Elements in the same <b>period</b> do not have identical properties: properties change across a period. The lanthanoids and actinoids are part of Periods 6 and 7; they are displayed separately only to keep the table compact.</div></div>
+ <div class="wide"><div class="card"><h3>B · Periods and energy levels</h3><p class="small">Explore at least two periods (click a period number at the left of the table above). ${Object.keys(st.pSeen).length?'✓ '+Object.keys(st.pSeen).sort().map(x=>'Period '+x).join(', '):''}</p>
+  <div class="bohr3">${['Li','Na','K'].map(s=>`<figure><figcaption><b>${PT[ZOF[s]].name}</b> · Period ${perOf(ZOF[s])} · ${shellsOf(ZOF[s]).join('-')}</figcaption>${bohrPT(ZOF[s]).replace(/<p class="small muted"[^]*?<\/p>/,'')}</figure>`).join('')}</div><p class="small muted">Simplified Bohr models: red = protons, blue = neutrons, grey = electrons.</p>
+  <div class="row"><label class="fld" style="max-width:220px"><span>Occupied energy levels in Na:</span><input class="calc" data-sh="na" data-key="sh-na" value="${esc(st.sh.na||'')}" inputmode="numeric"></label><label class="fld" style="max-width:220px"><span>Occupied energy levels in K:</span><input class="calc" data-sh="k" data-key="sh-k" value="${esc(st.sh.k||'')}" inputmode="numeric"></label><button class="btn sm" id="shChk">Check</button></div>
+  ${st.shChk?(m5Sh()?'<p class="fb ok">✓ Na (Period 3) has 3 occupied levels; K (Period 4) has 4. For main-group elements, the period number = the highest occupied energy level.</p>':'<p class="fb no">Count the rings (shells) in each model.</p>'):''}</div>
+ <div class="card"><h3>C · Group or period?</h3><div class="sortlist">${GPS.map((x,i)=>{const a=st.gp[i],ok=st.gpChk&&a?a===x[1]:null;return `<div class="srow ${ok===true?'okq':ok===false?'noq':''}"><span>${x[0]}</span><div class="chips">${[['g','Group'],['p','Period']].map(([v,l])=>`<button data-gp="${i}" data-v="${v}" aria-pressed="${a===v}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="row"><button class="btn sm" id="gpChk">Check</button></div>${st.gpChk?(m5Sort()?'<p class="fb ok">✓ All correct.</p>':'<p class="fb no">Fix the ones marked in red.</p>'):''}</div></div>
+ <div class="card"><h3>D · Identify the group and period</h3>${m5Id()?`<p class="fb ok">✓ All ${L.length} elements identified.</p>`:`<div class="idbox">${tileBig(cz)}<div class="stack"><p><b>${st.id+1} of ${L.length}:</b> select the group and period of <b>${PT[cz].name}</b>.</p>
+  <div><span class="small">Group</span><div class="chips nums">${Array.from({length:18},(_,i)=>i+1).map(n=>`<button data-idg="${n}" aria-pressed="${st.ig===n}">${n}</button>`).join('')}</div></div>
+  <div><span class="small">Period</span><div class="chips nums">${Array.from({length:7},(_,i)=>i+1).map(n=>`<button data-idp="${n}" aria-pressed="${st.ip===n}">${n}</button>`).join('')}</div></div>
+  <div class="row"><button class="btn sm" id="idChk" ${st.ig&&st.ip?'':'disabled'}>Check</button></div>${fbB(fbM5.id)}${hint('m5d','Find the element on the table. Count columns from the left for the group (or read the group number above the column) and rows from the top for the period.')}</div></div>
+  ${S.level===1&&(st.ig||st.ip)?ptGrid({click:false,hl:z=>(st.ig&&grpOf(z)===st.ig)||(st.ip&&perOf(z)===st.ip&&posOf(z)[0]<=7)?'hl':'dim'}):''}`}</div>
+ ${S.mode===45?`<div class="card"><h3>E · Same group or same period?</h3><div class="sortlist">${PAIRS.map((x,i)=>{const a=st.pr[i],ok=a?a===x[2]:null;return `<div class="srow ${ok===true?'okq':ok===false?'noq':''}"><span><b>${x[0]}</b> and <b>${x[1]}</b></span><div class="chips">${[['g','Same group'],['p','Same period']].map(([v,l])=>`<button data-pr="${i}" data-v="${v}" aria-pressed="${a===v}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+  ${PAIRS.every((p,i)=>st.pr[i]===p[2])?mcHTML('pr',QPAIR,st.q):''}
+  <p class="note small"><b>⚠ Misconception:</b> the group number does not always equal the number of valence electrons. It works for Groups 1 and 2 (1 and 2 valence electrons). For Groups 13–18, subtract 10 (Group 17 → 7). Helium is an exception (2). The shortcut does not apply to the transition metals.</p></div>`:''}
+ ${nextBtnM('m5')}</section>`}
+function m5w(){const st=S.m5,rr=()=>show('m5',true);wireMC($('#views'),st.q,null,rr);
+ $$('#pt5 [data-gh]').forEach(b=>b.onclick=()=>{const g=+b.dataset.gh;st.g=st.g===g?null:g;st.p=null;if(st.g)st.gSeen[String(gKey(g))]=1;save();rr()});
+ $$('#pt5 [data-ph]').forEach(b=>b.onclick=()=>{const p=+b.dataset.ph;st.p=st.p===p?null:p;st.g=null;if(st.p)st.pSeen[p]=1;save();rr()});
+ $$('#pt5 [data-z]').forEach(b=>b.onclick=()=>{const z=+b.dataset.z,g=grpOf(z);if(g){st.g=g;st.p=null;st.gSeen[String(gKey(g))]=1;save();rr()}});
+ $$('[data-sh]').forEach(i=>i.oninput=()=>{st.sh[i.dataset.sh]=i.value;st.shChk=false;save()});$('#shChk').onclick=()=>{st.shChk=true;save();rr()};
+ $$('[data-gp]').forEach(b=>b.onclick=()=>{st.gp[b.dataset.gp]=b.dataset.v;st.gpChk=false;save();rr()});$('#gpChk').onclick=()=>{st.gpChk=true;save();rr()};
+ $$('[data-idg]').forEach(b=>b.onclick=()=>{st.ig=+b.dataset.idg;save();rr()});$$('[data-idp]').forEach(b=>b.onclick=()=>{st.ip=+b.dataset.idp;save();rr()});
+ const ic=$('#idChk');if(ic)ic.onclick=()=>{const z=ZOF[IDL()[st.id]],g=grpOf(z),p=perOf(z);if(st.ig===g&&st.ip===p){fbM5.id=[true,`✓ ${PT[z].name}: Group ${g}, Period ${p}.`];st.id++;st.ig=null;st.ip=null}else fbM5.id=[false,`${st.ig!==g?`Group ${st.ig} is not right (count the columns). `:'Group ✓. '}${st.ip!==p?`Period ${st.ip} is not right (count the rows).`:'Period ✓.'}`];save();rr()};
+ $$('[data-pr]').forEach(b=>b.onclick=()=>{st.pr[b.dataset.pr]=b.dataset.v;save();rr()});wireNextM()}
+
+/* ---------- Extension: Periodic Table Architect ---------- */
+const AL2=[26,38,47,50,53,35],AFAM=[['alkali','Alkali metals'],['alkaline','Alkaline earth metals'],['transition','Transition metals'],['halogen','Halogens'],['noble','Noble gases'],['none','Erase']];
+const MYST=[['I am in Period 3 and Group 17.',17],['I am an alkali metal in Period 4.',19],['I am the noble gas in Period 2.',10],['I am the halogen in Period 4.',35],['My atoms have 6 protons.',6]];
+const aSet=()=>Array.from({length:20},(_,i)=>i+1).concat(AL2);
+const aL1=()=>Array.from({length:20},(_,i)=>i+1).every(z=>S.mx.pl[z]),aL2=()=>AL2.every(z=>S.mx.pl[z]);
+const aExp=z=>['alkali','alkaline','transition','halogen','noble'].includes(famOf(z))?famOf(z):'none';
+const aL3=()=>!!S.mx.fChk&&aSet().every(z=>(S.mx.paint[z]||'none')===aExp(z)),aL4=()=>S.mx.my>=MYST.length;
+const mxDone=()=>aL1()&&aL2()&&aL3()&&aL4();
+function mx(){const st=S.mx,lv=!aL1()?1:!aL2()?2:!aL3()?3:!aL4()?4:5,tray=(lv===1?Array.from({length:20},(_,i)=>i+1):lv===2?AL2:[]).filter(z=>!st.pl[z]);
+ const cell=z=>st.pl[z]?`<span class="z">${z}</span><b>${PT[z].sym}</b>`:'';
+ const grid=ptGrid({id:'ptA',blank:z=>!st.pl[z],cellHTML:cell,color:z=>lv>=3&&st.paint[z]&&st.paint[z]!=='none'?FAMC[st.paint[z]]:'',hl:z=>st.pl[z]?'placed':'',click:true});
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Extension · 45-minute plan</p><h2>Periodic Table Architect</h2><p>Build your own periodic table: 18 groups, 7 periods and separate f-block rows, just like the 2025 Reference Table.</p></div></div>
+ <div class="levels">${[1,2,3,4].map(n=>`<span class="badge ${lv>n?'ok':lv===n?'cur':''}">${lv>n?'✓ ':''}Level ${n}</span>`).join(' ')}</div>
+ <div class="card"><h3>${['','Level 1 · Place elements 1–20 by atomic number','Level 2 · Place elements using their group and period','Level 3 · Color-code the element families','Level 4 · Mystery elements','🏗 Your periodic table is complete!'][lv]}</h3>
+  <p class="small">${['','Drag a tile onto the correct empty box, or tap a tile and then tap a box. Use the atomic number: each period starts again at Group 1.','Each tile tells you its group and period. Group = column number at the top; period = row number at the left.','Choose a family color, then click elements on your table to paint them. Leave elements that are not in these five families unpainted (hydrogen is not an alkali metal).','Read the clue, then click the matching element on your table.','You placed, classified and identified the elements yourself.'][lv]}</p>
+  ${tray.length?`<div class="tray atray" data-drop="tray">${tray.map(z=>`<div class="mtile" data-card="${z}" tabindex="0" role="button" aria-label="${PT[z].name}${lv===2?', group '+grpOf(z)+', period '+perOf(z):', atomic number '+z}"><span class="z">${z}</span><b>${PT[z].sym}</b>${lv===2?`<small>G${grpOf(z)} · P${perOf(z)}</small>`:''}</div>`).join('')}</div>`:''}
+  ${lv===3?`<div class="chips">${AFAM.map(([k,l])=>`<button data-brush="${k}" aria-pressed="${(st.brush||'alkali')===k}" style="${k!=='none'?`border-color:${FAMC[k]}`:''}"><span class="dot" style="background:${k==='none'?'transparent':FAMC[k]}"></span>${l}</button>`).join('')}</div>`:''}
+  ${lv===4?`<p class="locq"><b>Clue ${st.my+1} of ${MYST.length}:</b> ${MYST[st.my][0]}</p>`:''}
+  <p class="amsg" aria-live="polite">${st.msg?st.msg:''}</p>
+  ${grid}
+  ${lv===3?`<div class="row"><button class="btn sm" id="famChk">Check my colors</button></div>${st.fChk&&!aL3()?`<p class="fb no">${aSet().filter(z=>(st.paint[z]||'none')!==aExp(z)).slice(0,4).map(z=>`${PT[z].sym}: ${aExp(z)==='none'?(z===1?'hydrogen is a nonmetal, not an alkali metal':'not in these five families; leave it unpainted'):'should be '+AFAM.find(a=>a[0]===aExp(z))[1].toLowerCase()}`).join('; ')}.</p>`:''}`:''}
+  ${lv===5?'<p class="fb ok">✓ All four levels complete.</p>':''}
+  <div class="row"><button class="btn ghost sm" id="aReset">↺ Start the Architect over</button></div></div></section>`}
+function mxw(){const st=S.mx,rr=()=>show('mx',true);const lv=!aL1()?1:!aL2()?2:!aL3()?3:!aL4()?4:5;
+ if(lv<=2){$$('#ptA .pg-el.blank').forEach(c=>{c.setAttribute('data-drop',c.dataset.z)});
+  wireDnD($('#views'),(card,drop)=>{if(drop==='tray')return;const z=+card,t=+drop;if(z===t){st.pl[z]=1;st.msg=`✓ ${PT[z].name} (${z}) is in Group ${grpOf(z)}, Period ${perOf(z)}.`}else{const gt=grpOf(t),pt=perOf(t);st.msg=`<span class="not">Not there: that box is ${gt?'Group '+gt:'the f-block'}, Period ${pt}. ${PT[z].name} has atomic number ${z}, so it belongs in Group ${grpOf(z)}, Period ${perOf(z)}${lv===1?` (Period ${perOf(z)} starts with element ${[1,3,11,19][perOf(z)-1]})`:''}. The tile is back in the tray.</span>`}save();rr()})}
+ $$('[data-brush]').forEach(b=>b.onclick=()=>{st.brush=b.dataset.brush;save();rr()});
+ $$('#ptA [data-z]').forEach(c=>{if(lv===3&&st.pl[c.dataset.z])c.onclick=()=>{const z=+c.dataset.z;st.paint[z]=st.brush||'alkali';st.fChk=false;save();rr()};
+  if(lv===4&&st.pl[c.dataset.z])c.onclick=()=>{const z=+c.dataset.z,want=MYST[st.my][1];if(z===want){st.msg=`✓ ${PT[z].name}.`;st.my++}else st.msg=`<span class="not">${PT[z].name} is Group ${grpOf(z)}, Period ${perOf(z)} (${FAMN[famOf(z)].split(' (')[0].toLowerCase()}). Read the clue again.</span>`;save();rr()}});
+ const fc=$('#famChk');if(fc)fc.onclick=()=>{st.fChk=true;st.msg=aL3()?'✓ Families colored correctly.':'';save();rr()};
+ $('#aReset').onclick=()=>{if(!confirm('Start the Architect over?'))return;S.mx={pl:{},paint:{},brush:'alkali',fChk:false,my:0,msg:''};save();rr()}}
+
+/* ---------- Module 6: mastery challenge ---------- */
+const octDiag=()=>`<div class="octgrid small7" style="grid-template-columns:repeat(7,minmax(0,1fr))">${NEWL.slice(0,14).map(([s,m])=>`<div class="octc" style="--fc:${FAMC[famOf(ZOF[s])]}"><b>${s}</b><span>${m}</span></div>`).join('')}</div>`;
+const gapDiag=()=>`<table class="mend mini"><tbody><tr><td><b>Al</b><span>27.3</span></td><td><b>Si</b><span>28</span></td></tr><tr><td><button class="mgap" tabindex="-1">?<span>68</span></button></td><td><button class="mgap" tabindex="-1">?<span>72</span></button></td></tr><tr><td><b>In</b><span>113</span></td><td><b>Sn</b><span>118</span></td></tr></tbody></table>`;
+const MQ=[{s:'H',t:'mc',q:'Which scientist proposed groups of three similar elements called triads?',o:['Johann Döbereiner','John Newlands','Dmitri Mendeleev','Henry Moseley'],a:0,why:'Döbereiner (1829) grouped elements such as Li, Na and K into triads.'},
+ {s:'H',t:'mc',d:octDiag,q:'This arrangement (historical atomic weights, 7 per row) illustrates Newlands’ Law of Octaves. What was the Law of Octaves?',o:['When elements are arranged by increasing atomic weight, similar properties repeat every eighth element','Every element has exactly eight electrons','Elements should be arranged in eight groups by atomic number','Atomic weights increase by 8 from one element to the next'],a:0,why:'Li → Na (the 8th element in the count) share properties, like the notes of a musical octave.'},
+ {s:'H',t:'mc',d:gapDiag,q:'This part of Mendeleev’s table has gaps marked “?”. Why did he leave gaps in his periodic table?',o:['He predicted that undiscovered elements would fill them, and he predicted their properties','He did not know where to put aluminum and silicon','The elements there were too dangerous to study','He arranged elements by atomic number and some numbers were missing'],a:0,why:'The gaps were for undiscovered elements (gallium at ≈68 and germanium at ≈72). Mendeleev used atomic weights, not atomic numbers.'},
+ {s:'H',t:'mc',q:'What was Henry Moseley’s important contribution (1913)?',o:['His X-ray experiments showed that atomic number (number of protons) is the correct basis for ordering the elements','He discovered the noble gases','He proposed the Law of Octaves','He arranged elements by atomic mass and left gaps'],a:0,why:'Moseley’s X-ray frequencies increased regularly with atomic number, establishing atomic-number order.'},
+ {s:'M',t:'mc',q:'What property determines the order of the elements in the modern periodic table?',o:['Atomic number','Average atomic mass','Density','Date of discovery'],a:0,why:'Modern Periodic Law: properties recur when elements are arranged by increasing atomic number.'},
+ {s:'M',t:'text',q:'Explain the difference between atomic number and average atomic mass. Use tin (50, 118.71) as an example.',why:'Atomic number (50) is the number of protons in every tin atom; average atomic mass (118.71) is the weighted average of the masses of tin’s isotopes.'},
+ {s:'M',t:'num',q:'How many groups does the modern periodic table have?',a:18,why:'There are 18 groups (IUPAC numbering 1–18).'},
+ {s:'M',t:'num',q:'How many periods does the modern periodic table have?',a:7,why:'There are 7 periods.'},
+ {s:'G',t:'pt',q:'A group is a vertical column. On the table, click any element (other than oxygen) in the same group as oxygen (O).',ok:z=>grpOf(z)===16&&z!==8,why:'Oxygen is in Group 16, the column with S, Se, Te, Po and Lv.'},
+ {s:'G',t:'pt',q:'A period is a horizontal row. On the table, click any element (other than sodium) in the same period as sodium (Na).',ok:z=>perOf(z)===3&&z!==11,why:'Sodium is in Period 3, the row Na, Mg, Al, Si, P, S, Cl, Ar.'},
+ {s:'G',t:'mc',q:'Which family contains fluorine, chlorine and bromine?',o:['Halogens','Noble gases','Alkali metals','Alkaline earth metals'],a:0,why:'F, Cl and Br are in Group 17, the halogens.'},
+ {s:'G',t:'pt',ex:true,q:'An element is in Group 2 and Period 3. Click it on the table, then explain your reasoning.',ok:z=>z===12,why:'Magnesium (Mg): Group 2 is the second column; Period 3 is the third row.'}];
+const SKN={H:'Historical development',M:'Modern organization',G:'Groups, periods and families'};
+function gradeM(i){const q=MQ[i],a=S.m6.a[i]||{};if(q.t==='mc')return +a.v===q.a;if(q.t==='num')return numv(a.v)===q.a;
+ if(q.t==='text'){const t=String(a.v||'').toLowerCase();return /proton/.test(t)&&/(average|weighted|isotope)/.test(t)}
+ if(q.t==='pt'){if(!q.ok(+a.v))return false;if(q.ex){const t=String(a.x||'').toLowerCase();return t.length>=10&&/(group|column)/.test(t)&&/(period|row)/.test(t)}return true}}
+const answered=i=>{const q=MQ[i],a=S.m6.a[i]||{};return a.v!=null&&String(a.v).trim()!==''&&(!q.ex||String(a.x||'').trim()!=='')};
+function m6(){const m=S.m6,res=m.res,sb=m.sub;
+ const qs=MQ.map((q,i)=>{const a=m.a[i]=m.a[i]||{},r=res&&res[i],lock=sb||(r&&r.ok),dis=lock?'disabled':'';let b=`<p>${q.q}</p>${q.d?q.d():''}`;
+  if(q.t==='mc')b+=`<div class="stack" style="gap:4px">${sshuf(q.o.length,'mq'+i).map(k=>`<label class="opt"><input type="radio" name="mq${i}" data-mq="${i}" value="${k}" ${String(a.v)===String(k)?'checked':''} ${dis}><span>${q.o[k]}</span></label>`).join('')}</div>`;
+  else if(q.t==='num')b+=`<input class="calc" data-mq="${i}" value="${esc(a.v||'')}" inputmode="numeric" style="width:90px" ${dis} aria-label="Answer to question ${i+1}">`;
+  else if(q.t==='text')b+=`${starter('“Atomic number is ___. Average atomic mass is ___.”')}<textarea data-mq="${i}" style="min-height:60px;font-family:var(--body)" ${dis}>${esc(a.v||'')}</textarea>`;
+  else b+=`${ptGrid({id:'mq'+i,sel:a.v?+a.v:null,click:!lock})}<p class="small">${a.v?`Selected: <b>${PT[+a.v].name}</b>`:'No element selected yet.'}</p>${q.ex?`<label class="fld"><span>Explain:</span><textarea data-mqx="${i}" style="min-height:44px;font-family:var(--body)" ${dis}>${esc(a.x||'')}</textarea></label>`:''}`;
+  return `<div class="fq ${sb&&r?(r.ok?'ok':'no'):''}"><div class="qh"><span class="qn">${i+1}.</span><span class="badge">${SKN[q.s]}</span>${sb&&r?`<span class="badge ${r.ok?'ok':'no'}">${r.ok?'correct':'review'}</span>`:''}</div>${b}${sb&&r&&!r.ok?`<p class="exp">${q.why}</p>`:''}</div>`}).join('');
+ const sc=res?res.filter(r=>r.ok).length:0,sk=res?Object.keys(SKN).map(s=>{const ids=MQ.map((q,i)=>q.s===s?i:-1).filter(i=>i>=0),n=ids.filter(i=>res[i].ok).length;return [s,n,ids.length]}):[];
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6 · 5 min</p><h2>Periodic table mastery challenge</h2><p>Answer all 12 questions on your own. You’ll get feedback, a score and a skill-by-skill breakdown, and you can retry the ones you miss.</p></div></div>
+ ${qs}<div class="row">${sb?'':'<button class="btn" id="mqS">Submit my answers</button>'}<span class="small" id="mqM" aria-live="polite"></span></div>
+ ${sb?`<div class="card"><h3>Results: ${sc}/12 (${Math.round(sc/12*100)}%)${m.first!=null&&m.first!==sc?` <span class="small muted">first try: ${m.first}/12</span>`:''}</h3><table class="tbl4"><thead><tr><th scope="col">Skill</th><th scope="col">Score</th><th scope="col">Mastery</th></tr></thead><tbody>${sk.map(([s,n,d])=>`<tr><td>${SKN[s]}</td><td>${n}/${d}</td><td>${n===d?'✓ Mastered':n>=d-1?'Almost there':'Review'}</td></tr>`).join('')}</tbody></table>
+  ${sc<12?'<div class="row"><button class="btn sm" id="mqR">Retry the questions I missed</button></div>':''}</div>${completeCard()}`:''}</section>`}
+function completeCard(){return `<div class="card donecard" role="status"><h3>🎉 Lesson complete!</h3><p>You traced the periodic table from Lavoisier to Moseley, predicted a missing element like Mendeleev, and used the 2025 Reference Table to identify groups, periods and families.</p>
+ <p><b>To submit your work:</b></p><ol><li>Click <b>Print my report</b> below (or <b>PRINT</b> at the top of the page).</li><li>Type your <b>name</b>, <b>class/period</b> and <b>teacher</b>, then click <b>🖨 Print / Save as PDF</b>.</li><li>Choose your printer, <b>or</b> set the destination to <b>Save as PDF</b> and click <b>Save</b>.</li><li>Upload or turn in the PDF as your teacher directs.</li></ol>
+ <div class="row"><button class="btn" id="donePrint">🖨 Print my report</button>${S.mode===45&&!DONE.mx()?'<button class="btn ghost" data-go="mx">Try the Periodic Table Architect ▶</button>':''}</div><p class="small muted">Your work is saved in this browser.</p></div>`}
+function m6w(){const m=S.m6,rr=()=>show('m6',true);
+ $$('[data-mq]').forEach(e=>{const h=()=>{m.a[e.dataset.mq].v=e.value;save()};if(e.type==='radio')e.onchange=h;else{e.oninput=h;e.onchange=h}});
+ $$('[data-mqx]').forEach(e=>e.oninput=()=>{m.a[e.dataset.mqx].x=e.value;save()});
+ MQ.forEach((q,i)=>{if(q.t==='pt')$$(`#mq${i} [data-z]`).forEach(b=>b.onclick=()=>{if(m.sub||(m.res&&m.res[i]&&m.res[i].ok))return;m.a[i].v=b.dataset.z;save();rr()})});
+ const s=$('#mqS');if(s)s.onclick=()=>{const miss=MQ.map((q,i)=>answered(i)?null:i+1).filter(Boolean);if(miss.length){$('#mqM').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}m.res=MQ.map((q,i)=>({ok:gradeM(i)}));if(m.first==null)m.first=m.res.filter(r=>r.ok).length;m.sub=true;save();rr()};
+ const r=$('#mqR');if(r)r.onclick=()=>{m.res.forEach((x,i)=>{if(!x.ok)m.a[i]={}});m.sub=false;save();rr()};
+ const dp=$('#donePrint');if(dp){dp.onclick=()=>{const b=document.getElementById('printBtn');if(b)b.click()};if(!m.doneSeen){m.doneSeen=1;save();dp.closest('.donecard').scrollIntoView({behavior:still()?'auto':'smooth',block:'center'})}}}
+function report(){const m=S.m6,res=m.res||[],sc=res.filter(r=>r.ok).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Periodic Table Development Lesson: summary\nLevel: ${L} · ${S.mode===30?'30-minute':'45-minute'} plan\nMastery challenge: ${sc}/12 (${Math.round(sc/12*100)}%)${m.first!=null?` · first try ${m.first}/12`:''}\n${Object.keys(SKN).map(s=>{const ids=MQ.map((q,i)=>q.s===s?i:-1).filter(i=>i>=0);return `  ${SKN[s]}: ${ids.filter(i=>res[i]&&res[i].ok).length}/${ids.length}`}).join('\n')}\nMendeleev challenge: ${S.m3.rev?'predictions complete (eka-silicon = germanium)':'not finished'}\nArchitect: ${S.mode===45?(DONE.mx()?'complete':'not finished'):'not in 30-minute plan'}`}
+
+/* ---------- navigation and module table ---------- */
+function nextBtnM(k){const vm=visMods(),i=vm.findIndex(m=>m[0]===k),nx=vm[i+1];if(!nx)return '';return `<div class="nextbar">${DONE[k]()?'':'<span class="small muted">You can move on anytime; finish every task to earn the ✓.</span>'}<button class="btn ${DONE[k]()?'':'ghost'}" data-nextm="${nx[0]}">Continue to ${LBL[nx[0]]} ▶</button></div>`}
+function wireNextM(){$$('[data-nextm]').forEach(b=>b.onclick=()=>{show(b.dataset.nextm);scrollTo(0,0)})}
+const MODSF=()=>{const t=S.mode===30?['4','7','5','5','5','4']:['5','12','7','8','8','5'];const a=[['m1','Organize the elements'],['m2','History of the periodic table'],['m3','Mendeleev’s laboratory'],['m4','The modern periodic table'],['m5','Groups and periods'],['m6','Mastery challenge']].map((m,i)=>[m[0],m[1],t[i]]);if(S.mode===45)a.push(['mx','Periodic Table Architect','+ optional']);return a};
+const MODS=MODSF();
+const LBL={m1:'Module 1',m2:'Module 2',m3:'Module 3',m4:'Module 4',m5:'Module 5',m6:'Module 6',mx:'Extension'};
+const DONE={m1:m1Done,m2:m2Done,m3:m3Done,m4:m4Done,m5:m5Done,m6:()=>!!(S.m6.sub&&S.m6.res),mx:mxDone};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],m6:[m6,m6w],mx:[mx,mxw]};
+
+window.PRINT_HOME='https://shiwnarainp.github.io/periodic-table-development-lesson/';
+
+/* ---------- calculator (exact decimals, shows the full display like a real calculator) ---------- */
+const CALC={hist:[],ans:null,expr:''};
+function normCalc(t){return String(t).toUpperCase().replace(/\s+/g,'').replace(/[×X·]10\^/g,'E').replace(/\*10\^/g,'E').replace(/[×X·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/EE/g,'E')}
+function calcEval(src,ans){const s=normCalc(src);let i=0;if(!s)throw 'empty';const lim=v=>v.s>60?dRound(v,60):v;
+ const num=()=>{const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+-]?\d+)?/);if(!m)throw 'syntax';i+=m[0].length;return toDec(parseNum(m[1]+(m[2]?'e'+m[2].slice(1):'')))};
+ const atom=()=>{const c=s[i];if(c==='('){i++;const v=expr();if(s[i]!==')')throw 'syntax';i++;return v}if(c==='-'){i++;const v=atom();return {n:-v.n,s:v.s}}if(c==='+'){i++;return atom()}if(s.startsWith('ANS',i)){i+=3;if(!ans)throw 'noans';return ans}return num()};
+ const term=()=>{let v=atom();while(s[i]==='*'||s[i]==='/'||s[i]==='('||(s[i]&&s.startsWith('ANS',i))){const o=s[i]==='*'||s[i]==='/'?s[i++]:'*',r=atom();if(o==='/'){if(r.n===0n)throw 'div0';v=lim(dDiv(v,r))}else v=lim(dMul(v,r))}return v};
+ const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],r=term();v=o==='+'?dAdd(v,r):dSub(v,r)}return v};
+ const v=expr();if(i!==s.length)throw 'syntax';return v}
+function calcShow(v){if(v.n===0n)return '0';const r=roundSig(v,10).dec,e=msd(r),neg=r.n<0n;let d=(neg?-r.n:r.n).toString().replace(/0+$/,'')||'0';
+ if(e>=10||e<=-6){const m=d[0]+(d.length>1?'.'+d.slice(1):'');return (neg?'−':'')+m+' × 10'+supStr(e)}
+ let s=dStr(r).replace('-','−');if(s.includes('.'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s}
+function calcPanelHTML(){return `<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Calculator</h3><button class="btn ghost sm" id="calcClose" aria-label="Close calculator">✕</button></div>
+ <input id="calcIn" class="calcin" aria-label="Calculator expression. Type, then press Enter." placeholder="e.g. (12.5+3.42)/2.0" value="${esc(CALC.expr)}" autocomplete="off" spellcheck="false" inputmode="decimal">
+ <div class="calcout" id="calcOut" aria-live="polite">${CALC.hist.length?esc(CALC.hist[0].show):'0'}</div>
+ <div class="calckeys">${[['7'],['8'],['9'],['÷','/','divide'],['4'],['5'],['6'],['×','*','times'],['1'],['2'],['3'],['−','-','minus'],['0'],['.','.','decimal point'],['(−)','-','negative'],['+','+','plus'],['(','(','open parenthesis'],[')',')','close parenthesis'],['EE','E','times ten to the power'],['Ans','Ans','previous answer'],['C','C','clear'],['⌫','BK','backspace'],['=','=','equals']].map(([l,v,a])=>`<button type="button" class="ck ${l==='='?'eq':''} ${/[÷×−+]/.test(l)&&l.length===1?'op':''}" data-ck="${esc(v||l)}" aria-label="${a||l}">${l}</button>`).join('')}</div>
+ <div class="calchist">${CALC.hist.length?CALC.hist.map((h,i)=>`<button type="button" class="ch" data-ch="${i}" title="Insert this full value"><span>${esc(h.expr)}</span><b>= ${esc(h.show)}</b></button>`).join(''):'<p class="small muted" style="margin:0">Your calculations will be listed here.</p>'}</div>
+ <p class="small muted" style="margin:0">A calculator doesn’t know about significant figures: it drops trailing zeros (2.50 shows as 2.5) and shows extra digits. <b>You</b> decide the precision. <b>Ans</b> keeps every digit, so you don’t round intermediate values.</p>`}
+function calcRender(){const p=$('#calcPanel');if(!p||p.hidden)return;const f=document.activeElement&&document.activeElement.id==='calcIn';p.innerHTML=calcPanelHTML();calcWire();if(f){const i=$('#calcIn');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function calcDo(){const out=$('#calcOut');try{const v=calcEval(CALC.expr,CALC.ans);const show=calcShow(v);CALC.ans=v;CALC.hist.unshift({expr:CALC.expr.replace(/\*/g,'×').replace(/\//g,'÷'),show,full:(t=>t.includes('.')?t.replace(/0+$/,'').replace(/\.$/,''):t)(dStr(v.s>20?dRound(v,20):v))});CALC.hist=CALC.hist.slice(0,8);CALC.expr='';calcRender()}
+ catch(e){out.textContent=e==='div0'?'Error: cannot divide by zero':e==='noans'?'Error: no previous answer yet':e==='empty'?'0':'Error: check the expression';out.classList.add('err');setTimeout(()=>out.classList.remove('err'),900)}}
+function calcKey(k){const i=$('#calcIn');if(k==='=')return calcDo();if(k==='C'){CALC.expr='';calcRender();return}if(k==='BK'){CALC.expr=CALC.expr.slice(0,-1);calcRender();return}
+ if(k==='Ans'&&CALC.ans==null){$('#calcOut').textContent='Error: no previous answer yet';return}
+ if(/^[+\-*/]$/.test(k)&&CALC.expr===''&&CALC.ans!=null&&k!=='-')CALC.expr='Ans';CALC.expr+=k;calcRender()}
+function calcWire(){const i=$('#calcIn');i.oninput=()=>{CALC.expr=i.value};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();CALC.expr=i.value;calcDo()}else if(e.key==='Escape'){calcToggle(false)}};
+ $$('[data-ck]').forEach(b=>b.onclick=()=>calcKey(b.dataset.ck));$$('[data-ch]').forEach(b=>b.onclick=()=>{CALC.expr+=CALC.hist[+b.dataset.ch].full;calcRender();$('#calcIn').focus()});
+ $('#calcClose').onclick=()=>calcToggle(false)}
+function calcToggle(on){let p=$('#calcPanel');if(!p){p=document.createElement('div');p.id='calcPanel';p.className='calcpanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Calculator');p.hidden=true;document.body.appendChild(p)}
+ p.hidden=!on;$('#calcBtn').setAttribute('aria-expanded',String(on));if(on){p.innerHTML=calcPanelHTML();calcWire();$('#calcIn').focus()}else $('#calcBtn').focus()}
+$('#calcBtn').onclick=()=>{const p=$('#calcPanel');calcToggle(!p||p.hidden)};
+
+/* ---------- chrome ---------- */
+const visMods=()=>MODSF();
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m])=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${LBL[k]} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode===30?'30-min streamlined':'45-min plan'}</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';if(k!==S.view){try{speechSynthesis.cancel()}catch(e){}}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$$('.tip').forEach(x=>x.remove());const cp=document.getElementById('calcPanel');if(cp&&!cp.hidden)calcToggle(false)}});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+let readOn=false;try{readOn=localStorage.getItem('read-aloud')==='on'}catch(e){}const readNow=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};const applyRead=()=>{const b=$('#readBtn');b.textContent='Read aloud: '+(readOn?'on':'off');b.setAttribute('aria-pressed',String(readOn));b.setAttribute('aria-label','Read aloud is '+(readOn?'on':'off')+'. When on, each module’s introduction is read aloud.')};$('#readBtn').onclick=()=>{readOn=!readOn;try{localStorage.setItem('read-aloud',readOn?'on':'off')}catch(e){}applyRead();if(readOn)readNow();else{try{speechSynthesis.cancel()}catch(e){}}};applyRead();{const _show=show;show=function(k,keep){const pv=S.view;_show(k,keep);if(readOn&&S.view!==pv)setTimeout(readNow,60)}}
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion();show(S.view,true)};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+
+/* ---------- printable lab report (shared) ---------- */
+const PRK='chem-student-info';
+function prInfo(){try{return JSON.parse(localStorage.getItem(PRK)||'{}')||{}}catch(e){return {}}}
+function prStore(o){try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}}
+function prOpen(){const p=document.getElementById('prPanel'),i=prInfo();p.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Print</h3><button class="btn ghost sm" id="prClose">Cancel</button></div>
+ <p class="small">Fill in your information, then choose <b>Print</b>. To submit online, pick <b>Save as PDF</b> as the printer, then upload the file.</p>
+ <div class="fields"><label class="fld">Name<input id="prName" autocomplete="name" value="${esc(i.name||S.name||'')}"></label><label class="fld">Class / period<input id="prPeriod" value="${esc(i.period||'')}"></label><label class="fld">Teacher<input id="prTeacher" value="${esc(i.teacher||'')}"></label></div>
+ <label class="small"><input type="checkbox" id="prAll" ${i.all===false?'':'checked'}> Include every module page (uncheck for a one-page summary)</label>
+ <div class="row"><button class="btn" id="prGo">🖨 Print / Save as PDF</button><span class="small fb no" id="prMsg"></span></div>`;
+ p.hidden=false;document.getElementById('printBtn').setAttribute('aria-expanded','true');document.getElementById('prName').focus();
+ document.getElementById('prClose').onclick=prCloseP;document.getElementById('prGo').onclick=prGo}
+function prCloseP(){const p=document.getElementById('prPanel');p.hidden=true;document.getElementById('printBtn').setAttribute('aria-expanded','false')}
+function prBuild(o){const snap=JSON.stringify(S),vis=visMods(),L=['','Beginning','Developing','Approaching','Proficient'][S.level]||'';
+ const rows=vis.map(([k,t],i)=>`<tr><td>${typeof LBL!=='undefined'&&LBL[k]?LBL[k]:(k==='mx'?'Extension':'Module '+(i+1))}</td><td>${t}</td><td>${DONE[k]()?'✓ Complete':'Not yet'}</td></tr>`).join('');
+ const done=vis.filter(([k])=>k!=='mx'&&DONE[k]()).length,core=vis.filter(([k])=>k!=='mx').length;
+ let rep='';try{if(S.m6&&S.m6.sub&&typeof report==='function')rep=report()}catch(e){}
+ let body='';if(o.all){if(typeof printBody==='function'){try{body=printBody()}catch(e){body='<p>(Could not print the diagrams.)</p>'}}
+  else vis.forEach(([k,t],i)=>{try{body+=`<section class="pr-mod"><p class="pr-tag">${esc(document.title)} · ${k==='mx'?'Extension':'Module '+(i+1)}: ${esc(t)} · ${esc(o.name||'')}</p>${VIEWS[k][0]()}</section>`}catch(e){body+=`<section class="pr-mod"><p>(Could not print ${esc(t)}.)</p></section>`}})}
+ S=JSON.parse(snap);
+ const d=new Date(),date=d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ return `<div class="pr-cover"><p class="pr-tag">Regents Chemistry</p><h1>${esc(document.title)}: Lab Report</h1>
+ <table class="pr-info"><tr><th>Name</th><td>${esc(o.name)||'&nbsp;'}</td><th>Class / period</th><td>${esc(o.period)||'&nbsp;'}</td></tr><tr><th>Date</th><td>${date}</td><th>Teacher</th><td>${esc(o.teacher)||'&nbsp;'}</td></tr></table>
+ <p><b>Modules complete:</b> ${done} of ${core} · Level: ${L} · ${S.mode===30?'30-minute':'full-length'} plan</p>
+ <table class="pr-status"><thead><tr><th>#</th><th>Module</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+ <h2>Assessment results</h2>${rep?`<pre class="pr-rep">${esc(rep)}</pre>`:'<p>The final assessment has not been submitted yet.</p>'}
+ <p class="pr-sign">Student signature: ______________________________</p></div>${body}`}
+function prGo(){const name=document.getElementById('prName').value.trim(),period=document.getElementById('prPeriod').value.trim(),teacher=document.getElementById('prTeacher').value.trim(),all=document.getElementById('prAll').checked;
+ if(!name){document.getElementById('prMsg').textContent='Please enter your name first.';document.getElementById('prName').focus();return}
+ prStore({name,period,teacher,all});S.name=name;save();
+ let out=document.getElementById('printReport');if(!out){out=document.createElement('div');out.id='printReport';document.body.appendChild(out)}
+ out.innerHTML=prBuild({name,period,teacher,all});show(S.view,true);
+ const root=document.documentElement,prevTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');if(prevTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prevTheme);window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);prCloseP();setTimeout(()=>{let opened=false;const bp=()=>{opened=true};window.addEventListener('beforeprint',bp);const t0=Date.now();let err=false;try{window.print()}catch(e){err=true}const el=Date.now()-t0;setTimeout(()=>{window.removeEventListener('beforeprint',bp);if(err||(!opened&&el<250)){done();prBlocked()}else if(!window.matchMedia||!matchMedia('print').matches)done()},500)},60)}
+function prBlocked(){let n=document.getElementById('prBlocked');if(!n){n=document.createElement('div');n.id='prBlocked';n.setAttribute('role','alert');n.className='prblocked';document.body.appendChild(n)}const home=window.PRINT_HOME||'';n.innerHTML=`<b>Printing is blocked in this window.</b> This page is open inside a preview frame that doesn’t allow printing. ${home?`Open the lab on its website: <a href="${home}" target="_blank" rel="noopener">${home}</a>, then press <b>PRINT</b> again.`:'Open the lab from its website link (the one your teacher shared), then press <b>PRINT</b> again.'} Your work is saved in this browser.<button type="button" class="btn ghost sm" id="prBlockedX" aria-label="Close message">✕</button>`;n.hidden=false;document.getElementById('prBlockedX').onclick=()=>{n.hidden=true}}
+document.getElementById('printBtn').onclick=()=>{const p=document.getElementById('prPanel');if(p.hidden)prOpen();else prCloseP()};
+})();
+</script>
+
+</body>
+</html>
